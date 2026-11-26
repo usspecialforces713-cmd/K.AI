@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Virtual environments
+.venv/
+.venv-1/
+
+# Large or generated training artifacts
+checkpoints/
+data/
+results/
+*.pt
+KAI_colab_bundle*.zip
+
+# Google Drive sync scratch folders
+.tmp.drivedownload/
+.tmp.driveupload/
+
+# Editor / assistant scratch
+.ai/

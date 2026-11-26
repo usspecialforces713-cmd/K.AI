@@ -1,0 +1,8 @@
+{"prompt": "def add(a, b):\n", "completion": "    return a + b"}
+{"prompt": "function add($a, $b) {\n", "completion": "    return $a + $b;\n}"}
+{"prompt": "<div class=\"card\">\n", "completion": "  <h2>Hello</h2>\n</div>"}
+{"prompt": "body {\n", "completion": "  margin: 0;\n  font-family: Arial, sans-serif;\n}"}
+{"prompt": "const numbers = [1, 2, 3];\nconst doubled = numbers.map(n =>", "completion": " n * 2);"}
+{"prompt": "SELECT id, name\nFROM users\nWHERE", "completion": " email IS NOT NULL;"}
+{"prompt": "for i in range(5):\n", "completion": "    print(i)"}
+{"prompt": "<?php\nsession_start();\nif (!isset($_SESSION['user_id'])) {\n", "completion": "    header('Location: login.php');\n    exit;\n}"}

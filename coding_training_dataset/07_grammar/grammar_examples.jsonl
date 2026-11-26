@@ -1,0 +1,7 @@
+{"language": "HTML", "rule": "An element normally has an opening tag, content, and a matching closing tag.", "valid": "<p>Hello</p>", "invalid": "<p>Hello</div>"}
+{"language": "HTML", "rule": "Attributes are written inside the opening tag.", "valid": "<img src=\"photo.jpg\" alt=\"Profile\">", "invalid": "<img> src=\"photo.jpg\""}
+{"language": "CSS", "rule": "A declaration uses property: value; inside a rule block.", "valid": "body { margin: 0; }", "invalid": "body { margin 0 }"}
+{"language": "JavaScript", "rule": "A function declaration uses the function keyword, a name, parameters, and a body.", "valid": "function add(a, b) { return a + b; }", "invalid": "function add(a, b); return a + b;"}
+{"language": "PHP", "rule": "PHP statements commonly end with a semicolon.", "valid": "$name = \"Alice\";", "invalid": "$name = \"Alice\""}
+{"language": "Python", "rule": "Python blocks are defined by indentation after a colon.", "valid": "if x > 0:\\n    print(x)", "invalid": "if x > 0:\\nprint(x)"}
+{"language": "SQL", "rule": "SELECT chooses columns and FROM chooses the source table.", "valid": "SELECT name FROM users;", "invalid": "SELECT FROM name users;"}

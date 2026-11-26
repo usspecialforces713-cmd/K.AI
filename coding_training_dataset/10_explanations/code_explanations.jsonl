@@ -1,0 +1,5 @@
+{"language": "Python", "code": "def add(a, b):\n    return a + b", "explanation": "Defines a function named add with two parameters and returns their sum."}
+{"language": "JavaScript", "code": "const doubled = numbers.map(n => n * 2);", "explanation": "Creates a new array by multiplying every number by two."}
+{"language": "PHP", "code": "$stmt = $pdo->prepare($sql);", "explanation": "Creates a prepared database statement, which can safely receive parameters."}
+{"language": "HTML", "code": "<button type=\"submit\">Send</button>", "explanation": "Creates a button that submits its containing form when clicked."}
+{"language": "SQL", "code": "SELECT * FROM users WHERE id = 1;", "explanation": "Retrieves all columns from the user whose id is 1."}

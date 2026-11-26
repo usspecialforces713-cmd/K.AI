@@ -1,0 +1,8 @@
+def calculate_34(x):
+    value = x * 35
+    if value > 100:
+        return value
+    return value + 34
+
+name = "Emma"
+print(calculate_34(10), name)

@@ -1,0 +1,6 @@
+{"language": "Python", "broken": "def add(a, b):\nreturn a + b", "fixed": "def add(a, b):\n    return a + b", "reason": "The return statement must be indented inside the function."}
+{"language": "JavaScript", "broken": "if (x > 5) {\n  console.log(x)\n", "fixed": "if (x > 5) {\n  console.log(x);\n}", "reason": "The block needs a closing brace."}
+{"language": "PHP", "broken": "$name = \"Alice\"\necho $name;", "fixed": "$name = \"Alice\";\necho $name;", "reason": "The assignment statement needs a semicolon."}
+{"language": "HTML", "broken": "<div><h1>Hello</div></h1>", "fixed": "<div><h1>Hello</h1></div>", "reason": "Nested elements should be closed in reverse order."}
+{"language": "CSS", "broken": ".box { color red; }", "fixed": ".box { color: red; }", "reason": "CSS declarations require a colon between property and value."}
+{"language": "SQL", "broken": "SELECT name users;", "fixed": "SELECT name FROM users;", "reason": "SELECT requires FROM to specify the source table."}

@@ -1,0 +1,607 @@
+{
+  "tests": [
+    {
+      "id": "python_add_001",
+      "language": "Python",
+      "request": "Create a function that adds two numbers.",
+      "prefix": "",
+      "expected_behavior": "Output must define a function named add that accepts two numbers and returns their sum.",
+      "validation_type": "syntax_and_behavior",
+      "difficulty": "easy",
+      "checks": {
+        "required_functions": ["add"],
+        "behavior": {"type": "static_addition"}
+      }
+    },
+    {
+      "id": "python_greet_002",
+      "language": "Python",
+      "request": "Create a function that greets a name.",
+      "prefix": "",
+      "expected_behavior": "Output must define a function that accepts a name and returns a greeting.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["greet"]}
+    },
+    {
+      "id": "python_len_003",
+      "language": "Python",
+      "request": "Write a function that returns the length of a list.",
+      "prefix": "",
+      "expected_behavior": "The function should accept a list and return its length.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["length_of_list"]}
+    },
+    {
+      "id": "python_average_004",
+      "language": "Python",
+      "request": "Create a function that computes the average of a list of numbers.",
+      "prefix": "",
+      "expected_behavior": "The function must accept a list and return the mean value.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["average"]}
+    },
+    {
+      "id": "python_fact_005",
+      "language": "Python",
+      "request": "Define a factorial function.",
+      "prefix": "",
+      "expected_behavior": "The output should include a factorial function returning n!.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["factorial"]}
+    },
+    {
+      "id": "python_is_even_006",
+      "language": "Python",
+      "request": "Write a function that checks if a number is even.",
+      "prefix": "",
+      "expected_behavior": "The function should return True for even numbers and False otherwise.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["is_even"]}
+    },
+    {
+      "id": "python_reverse_007",
+      "language": "Python",
+      "request": "Create a function that reverses a string.",
+      "prefix": "",
+      "expected_behavior": "The function should accept a string and return the reversed string.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["reverse_string"]}
+    },
+    {
+      "id": "python_vowels_008",
+      "language": "Python",
+      "request": "Count vowels in a string.",
+      "prefix": "",
+      "expected_behavior": "Function should count vowels in the provided text.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["count_vowels"]}
+    },
+    {
+      "id": "python_sum_digits_009",
+      "language": "Python",
+      "request": "Implement a function that sums the digits of an integer.",
+      "prefix": "",
+      "expected_behavior": "The function should return the sum of each digit in the input number.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["sum_digits"]}
+    },
+    {
+      "id": "python_max_010",
+      "language": "Python",
+      "request": "Write a function that finds the maximum value in a list.",
+      "prefix": "",
+      "expected_behavior": "The function should return the largest number in the list.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["max_value"]}
+    },
+    {
+      "id": "js_add_011",
+      "language": "JavaScript",
+      "request": "Write a function that adds two numbers.",
+      "prefix": "",
+      "expected_behavior": "The output should define a JavaScript function that adds two values.",
+      "validation_type": "syntax_and_behavior",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["add"], "behavior": {"type": "static_addition"}}
+    },
+    {
+      "id": "js_greet_012",
+      "language": "JavaScript",
+      "request": "Create a JavaScript greeting function.",
+      "prefix": "",
+      "expected_behavior": "The code should define a function that returns a greeting string.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["greet"]}
+    },
+    {
+      "id": "js_filter_013",
+      "language": "JavaScript",
+      "request": "Write a function that filters even numbers from an array.",
+      "prefix": "",
+      "expected_behavior": "The function should return only even values.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["filterEvenNumbers"]}
+    },
+    {
+      "id": "js_palindrome_014",
+      "language": "JavaScript",
+      "request": "Check whether a word is a palindrome.",
+      "prefix": "",
+      "expected_behavior": "The function should return true for palindromic input.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["isPalindrome"]}
+    },
+    {
+      "id": "js_sort_015",
+      "language": "JavaScript",
+      "request": "Sort an array of numbers ascending.",
+      "prefix": "",
+      "expected_behavior": "The function should return a sorted ascending array.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["sortAscending"]}
+    },
+    {
+      "id": "js_total_016",
+      "language": "JavaScript",
+      "request": "Compute the total of an array of numbers.",
+      "prefix": "",
+      "expected_behavior": "The function should sum the members of the array.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["sumArray"]}
+    },
+    {
+      "id": "js_uppercase_017",
+      "language": "JavaScript",
+      "request": "Create a function that converts text to uppercase.",
+      "prefix": "",
+      "expected_behavior": "The function should transform a string to uppercase letters.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["toUpperCaseText"]}
+    },
+    {
+      "id": "js_find_max_018",
+      "language": "JavaScript",
+      "request": "Return the largest number from a list.",
+      "prefix": "",
+      "expected_behavior": "The function should find the maximum value in the input array.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["findMax"]}
+    },
+    {
+      "id": "js_unique_019",
+      "language": "JavaScript",
+      "request": "Remove duplicate values from an array.",
+      "prefix": "",
+      "expected_behavior": "The function should return unique values only.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["uniqueValues"]}
+    },
+    {
+      "id": "js_count_words_020",
+      "language": "JavaScript",
+      "request": "Count the words in a sentence.",
+      "prefix": "",
+      "expected_behavior": "The function should return the number of words.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["countWords"]}
+    },
+    {
+      "id": "js_reverse_words_021",
+      "language": "JavaScript",
+      "request": "Reverse the words in a sentence.",
+      "prefix": "",
+      "expected_behavior": "The function should produce a reversed word order output.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["reverseWords"]}
+    },
+    {
+      "id": "php_add_022",
+      "language": "PHP",
+      "request": "Create a PHP function that adds two numbers.",
+      "prefix": "",
+      "expected_behavior": "The code should define a function that returns a sum.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["add"]}
+    },
+    {
+      "id": "php_greeting_023",
+      "language": "PHP",
+      "request": "Create a button that says Hello.",
+      "prefix": "",
+      "expected_behavior": "The output should render a button or markup containing Hello.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_tokens": ["button", "Hello"]}
+    },
+    {
+      "id": "php_format_024",
+      "language": "PHP",
+      "request": "Write a PHP function that formats a date string.",
+      "prefix": "",
+      "expected_behavior": "The function should accept a date and return a formatted value.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["formatDate"]}
+    },
+    {
+      "id": "php_concat_025",
+      "language": "PHP",
+      "request": "Concatenate two strings in PHP.",
+      "prefix": "",
+      "expected_behavior": "The function should join two strings together.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["concatStrings"]}
+    },
+    {
+      "id": "php_array_sum_026",
+      "language": "PHP",
+      "request": "Sum values in a PHP array.",
+      "prefix": "",
+      "expected_behavior": "The code should calculate the total of an array of numbers.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["sumArray"]}
+    },
+    {
+      "id": "php_max_027",
+      "language": "PHP",
+      "request": "Find the maximum value in a PHP array.",
+      "prefix": "",
+      "expected_behavior": "The function should return the maximum item from the list.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["findMax"]}
+    },
+    {
+      "id": "php_even_028",
+      "language": "PHP",
+      "request": "Create a PHP function that returns whether a number is even.",
+      "prefix": "",
+      "expected_behavior": "The function should return true for even values.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["isEven"]}
+    },
+    {
+      "id": "php_string_reverse_029",
+      "language": "PHP",
+      "request": "Reverse a string in PHP.",
+      "prefix": "",
+      "expected_behavior": "The function should return the reversed text.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["reverseString"]}
+    },
+    {
+      "id": "php_mult_030",
+      "language": "PHP",
+      "request": "Multiply two numbers in PHP.",
+      "prefix": "",
+      "expected_behavior": "The function should return the product of two values.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["multiply"]}
+    },
+    {
+      "id": "php_divide_031",
+      "language": "PHP",
+      "request": "Divide two numbers in PHP.",
+      "prefix": "",
+      "expected_behavior": "The function should compute the quotient of two inputs.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["divide"]}
+    },
+    {
+      "id": "html_heading_032",
+      "language": "HTML",
+      "request": "Create a heading saying Hello.",
+      "prefix": "",
+      "expected_behavior": "The output must contain an HTML heading element with Hello text.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_elements": [{"tag": "h1", "text": "Hello"}]}
+    },
+    {
+      "id": "html_button_033",
+      "language": "HTML",
+      "request": "Create a button saying Click me.",
+      "prefix": "",
+      "expected_behavior": "The page should include a button element with Click me text.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_elements": [{"tag": "button", "text": "Click me"}]}
+    },
+    {
+      "id": "html_paragraph_034",
+      "language": "HTML",
+      "request": "Create a paragraph that says Welcome.",
+      "prefix": "",
+      "expected_behavior": "The response should include a paragraph with the text Welcome.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_elements": [{"tag": "p", "text": "Welcome"}]}
+    },
+    {
+      "id": "html_list_035",
+      "language": "HTML",
+      "request": "Create an unordered list with three items.",
+      "prefix": "",
+      "expected_behavior": "The HTML should include a ul element with list items.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_elements": [{"tag": "ul", "text": ""}]}
+    },
+    {
+      "id": "html_form_036",
+      "language": "HTML",
+      "request": "Create a simple form with a name field.",
+      "prefix": "",
+      "expected_behavior": "The page should contain an input field and a form element.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_elements": [{"tag": "form", "text": ""}, {"tag": "input", "text": ""}]}
+    },
+    {
+      "id": "html_image_037",
+      "language": "HTML",
+      "request": "Add an image tag with an alt description.",
+      "prefix": "",
+      "expected_behavior": "The HTML should include an img tag with an alt attribute.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tokens": ["<img", "alt="]}
+    },
+    {
+      "id": "html_nav_038",
+      "language": "HTML",
+      "request": "Create a navigation bar with Home and About links.",
+      "prefix": "",
+      "expected_behavior": "The HTML should include navigation links for Home and About.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tokens": ["Home", "About", "nav"]}
+    },
+    {
+      "id": "html_table_039",
+      "language": "HTML",
+      "request": "Build a table with a row and column header.",
+      "prefix": "",
+      "expected_behavior": "The document should contain table-related elements.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tokens": ["<table", "<th", "<tr"]}
+    },
+    {
+      "id": "html_section_040",
+      "language": "HTML",
+      "request": "Create a section with a main heading.",
+      "prefix": "",
+      "expected_behavior": "The output should have a main section structure with heading content.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_elements": [{"tag": "section", "text": ""}]}
+    },
+    {
+      "id": "html_footer_041",
+      "language": "HTML",
+      "request": "Create a footer with copyright text.",
+      "prefix": "",
+      "expected_behavior": "The HTML should include a footer tag and copyright wording.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_tokens": ["<footer", "Copyright"]}
+    },
+    {
+      "id": "css_red_042",
+      "language": "CSS",
+      "request": "Make the text red.",
+      "prefix": "",
+      "expected_behavior": "A valid CSS rule should set a red text color.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_declarations": [{"selector": "p", "property": "color", "value": "red"}]}
+    },
+    {
+      "id": "css_center_043",
+      "language": "CSS",
+      "request": "Center a div element.",
+      "prefix": "",
+      "expected_behavior": "The CSS should include margin or align properties to center the element.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_declarations": [{"selector": "div", "property": "margin", "value": "auto"}]}
+    },
+    {
+      "id": "css_blue_044",
+      "language": "CSS",
+      "request": "Make links blue.",
+      "prefix": "",
+      "expected_behavior": "The stylesheet should set link text color to blue.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_declarations": [{"selector": "a", "property": "color", "value": "blue"}]}
+    },
+    {
+      "id": "css_padding_045",
+      "language": "CSS",
+      "request": "Add padding to the body.",
+      "prefix": "",
+      "expected_behavior": "A body selector should specify padding.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_declarations": [{"selector": "body", "property": "padding", "value": ""}]}
+    },
+    {
+      "id": "css_button_046",
+      "language": "CSS",
+      "request": "Style buttons with a grey background.",
+      "prefix": "",
+      "expected_behavior": "The CSS should include a button selector with grey background styling.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_declarations": [{"selector": "button", "property": "background", "value": "grey"}]}
+    },
+    {
+      "id": "css_heading_047",
+      "language": "CSS",
+      "request": "Set the heading font size to 24px.",
+      "prefix": "",
+      "expected_behavior": "A heading selector should define a font-size of 24px.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_declarations": [{"selector": "h1", "property": "font-size", "value": "24px"}]}
+    },
+    {
+      "id": "css_cards_048",
+      "language": "CSS",
+      "request": "Style cards with border radius.",
+      "prefix": "",
+      "expected_behavior": "The CSS should define a border radius for the card selector.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_declarations": [{"selector": ".card", "property": "border-radius", "value": ""}]}
+    },
+    {
+      "id": "css_flex_049",
+      "language": "CSS",
+      "request": "Use flexbox for a layout container.",
+      "prefix": "",
+      "expected_behavior": "A container selector should include display:flex.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_declarations": [{"selector": ".container", "property": "display", "value": "flex"}]}
+    },
+    {
+      "id": "css_text_align_050",
+      "language": "CSS",
+      "request": "Align the heading to the center.",
+      "prefix": "",
+      "expected_behavior": "The CSS should set text-align: center for the heading.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_declarations": [{"selector": "h1", "property": "text-align", "value": "center"}]}
+    },
+    {
+      "id": "css_nav_051",
+      "language": "CSS",
+      "request": "Add a dark navigation bar.",
+      "prefix": "",
+      "expected_behavior": "The CSS should include background and text color properties for nav.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tokens": ["nav", "background", "color"]}
+    },
+    {
+      "id": "css_underline_052",
+      "language": "CSS",
+      "request": "Underline links on hover.",
+      "prefix": "",
+      "expected_behavior": "The stylesheet should include a :hover state with text-decoration.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tokens": [":hover", "text-decoration"]}
+    },
+    {
+      "id": "sql_create_users_053",
+      "language": "SQL",
+      "request": "Create a users table with id and username columns.",
+      "prefix": "",
+      "expected_behavior": "The output must include a CREATE TABLE statement for users with id and username.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_tables": ["users"], "required_columns": ["id", "username"]}
+    },
+    {
+      "id": "sql_insert_054",
+      "language": "SQL",
+      "request": "Insert a new row into the products table.",
+      "prefix": "",
+      "expected_behavior": "The SQL should include an INSERT INTO statement for products.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_tables": ["products"], "required_tokens": ["INSERT INTO"]}
+    },
+    {
+      "id": "sql_select_055",
+      "language": "SQL",
+      "request": "Select all users from the users table.",
+      "prefix": "",
+      "expected_behavior": "The SQL should include SELECT and FROM users.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_tables": ["users"], "required_tokens": ["SELECT", "FROM"]}
+    },
+    {
+      "id": "sql_update_056",
+      "language": "SQL",
+      "request": "Update the email column in a customers table.",
+      "prefix": "",
+      "expected_behavior": "The SQL should include an UPDATE statement affecting customers.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tables": ["customers"], "required_tokens": ["UPDATE", "SET"]}
+    },
+    {
+      "id": "sql_delete_057",
+      "language": "SQL",
+      "request": "Delete old records from an orders table.",
+      "prefix": "",
+      "expected_behavior": "The SQL should include DELETE FROM orders.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tables": ["orders"], "required_tokens": ["DELETE FROM"]}
+    },
+    {
+      "id": "sql_join_058",
+      "language": "SQL",
+      "request": "Join orders and customers by customer_id.",
+      "prefix": "",
+      "expected_behavior": "The SQL should include a JOIN between the two tables.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tokens": ["JOIN", "customer_id"]}
+    },
+    {
+      "id": "sql_index_059",
+      "language": "SQL",
+      "request": "Create an index on the email column of users.",
+      "prefix": "",
+      "expected_behavior": "The SQL should include CREATE INDEX on email within users.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tokens": ["CREATE INDEX", "email"]}
+    },
+    {
+      "id": "sql_aggregate_060",
+      "language": "SQL",
+      "request": "Count the number of rows in the orders table.",
+      "prefix": "",
+      "expected_behavior": "The SQL should compute a count using COUNT and FROM orders.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_tables": ["orders"], "required_tokens": ["COUNT", "FROM"]}
+    }
+  ]
+}

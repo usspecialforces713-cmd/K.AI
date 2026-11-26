@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K.AI · Atelier de code local</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", sans-serif;
+      background: #0a1020;
+      color: #edf0f7;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% -12%, #273c784f 0, transparent 34rem),
+        radial-gradient(circle at 94% 2%, #0c7b7650 0, transparent 29rem),
+        #0a1020;
+    }
+    header {
+      border-bottom: 1px solid #ffffff14;
+      background: #0d1528e6;
+      backdrop-filter: blur(16px);
+      padding: 22px max(24px, calc((100vw - 1180px) / 2));
+    }
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 5px; font-size: clamp(24px, 3vw, 31px); letter-spacing: -.035em; }
+    header p, .muted { color: #9da8b9; }
+    header p { margin-bottom: 0; font-size: 14px; }
+    main { max-width: 1180px; margin: 30px auto; padding: 0 22px 62px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    section {
+      min-width: 0;
+      border: 1px solid #ffffff15;
+      background: linear-gradient(145deg, #152039e8, #111a2ee8);
+      box-shadow: 0 16px 40px #02061133;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    section.wide { grid-column: 1 / -1; }
+    h2 { font-size: 17px; margin-bottom: 8px; letter-spacing: -.015em; }
+    .muted { font-size: 13px; line-height: 1.5; }
+    label { display: block; color: #c6ceda; font-size: 13px; margin: 14px 0 6px; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #ffffff22;
+      border-radius: 9px;
+      padding: 10px 11px;
+      background: #080e1b91;
+      color: #edf0f7;
+      font: inherit;
+    }
+    textarea { min-height: 130px; resize: vertical; font-family: Consolas, monospace; }
+    input:focus, textarea:focus, select:focus { outline: 3px solid #6da6ff42; border-color: #82adff; }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      color: #071224;
+      background: linear-gradient(135deg, #a9c9ff, #76a4fc);
+      font-weight: 650;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 6px 18px #5c8fe642;
+      transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 9px 23px #5c8fe65c; }
+    button.secondary { color: #dfe9ff; background: #ffffff13; box-shadow: none; border: 1px solid #ffffff22; }
+    button:disabled { cursor: wait; opacity: .6; }
+    .dataset {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid #ffffff14;
+      padding: 12px 0;
+    }
+    .dataset:first-child { border-top: 0; }
+    .dataset-name { font-weight: 600; overflow-wrap: anywhere; }
+    .dataset-meta { color: #9da8b9; font-size: 12px; margin-top: 4px; }
+    .check { width: auto; accent-color: #91b9ff; }
+    .dataset-role { display: flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+    .notice { color: #f1cf83; font-size: 13px; line-height: 1.5; }
+    #message { margin: 16px 0 0; min-height: 20px; color: #b9d5ff; }
+    #task-log, #completion {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #070c17c7;
+      border: 1px solid #ffffff15;
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 310px;
+      overflow: auto;
+      font: 12px/1.5 Consolas, monospace;
+    }
+    .brand { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .eyebrow { color: #9fc0ff; font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; margin: 0 0 8px; }
+    .brand-mark { display: grid; place-items: center; min-width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, #70a5ff, #77e4d5); color: #071224; font-weight: 850; box-shadow: 0 8px 24px #6b9bf241; }
+    .header-link { color: #aecbff; font-size: 13px; }
+    .overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .metric { border: 1px solid #ffffff15; background: #101a30a6; border-radius: 14px; padding: 15px 17px; }
+    .metric-value { display: block; font-size: 22px; font-weight: 760; letter-spacing: -.03em; }
+    .metric-label { display: block; margin-top: 3px; font-size: 12px; color: #9da8b9; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .step { display: inline-grid; place-items: center; width: 23px; height: 23px; border: 1px solid #7ba9ff85; border-radius: 50%; color: #a9c8ff; font-size: 12px; margin-right: 8px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 9px; font-size: 12px; font-weight: 650; background: #ffffff12; color: #b8c5dc; }
+    .status-pill.ready { background: #34d3991c; color: #8af0c5; }
+    .status-pill.busy { background: #f6c35c1e; color: #ffd77c; }
+    .empty-state { padding: 20px 0; color: #9da8b9; }
+    .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .action-row button { margin-top: 14px; }
+    #message { position: sticky; bottom: 18px; z-index: 5; width: fit-content; max-width: min(100%, 640px); border-radius: 10px; padding: 10px 13px; background: #15213b; border: 1px solid #ffffff1a; box-shadow: 0 12px 30px #0206114d; }
+    #message:empty { display: none; }
+    @media (max-width: 740px) {
+      .grid { grid-template-columns: 1fr; }
+      section.wide { grid-column: auto; }
+      .overview { grid-template-columns: 1fr; }
+      .brand { align-items: center; }
+      .dataset { grid-template-columns: minmax(0, 1fr) auto; }
+      .dataset .dataset-meta { grid-column: 1 / -1; grid-row: 2; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div>
+        <p class="eyebrow">Espace de travail local</p>
+        <h1>K.AI · Atelier de code</h1>
+        <p>Prépare tes données, entraîne un modèle et mesure ses progrès — sans envoyer ton code ailleurs.</p>
+        <p><a class="header-link" href="/evaluator">Ouvrir l’évaluateur de checkpoints →</a></p>
+      </div>
+      <div class="brand-mark" aria-hidden="true">K</div>
+    </div>
+  </header>
+  <main>
+    <div class="overview" aria-label="Aperçu du projet">
+      <div class="metric"><span class="metric-value" id="dataset-count">—</span><span class="metric-label">jeux de données</span></div>
+      <div class="metric"><span class="metric-value" id="checkpoint-count">—</span><span class="metric-label">checkpoints disponibles</span></div>
+      <div class="metric"><span class="metric-value" id="workspace-status">Prêt</span><span class="metric-label">état de l’atelier</span></div>
+    </div>
+    <div class="grid">
+      <section class="wide">
+        <div class="section-heading"><h2>Bibliothèque de connaissances</h2><span id="library-status" class="status-pill">Chargement</span></div>
+        <p class="muted">Ces collections sont les données d’entraînement enregistrées, pas des connaissances déjà apprises par le modèle.</p>
+        <div id="datasets" class="muted">Loading saved datasets...</div>
+        <div class="action-row">
+          <button id="refresh" class="secondary" type="button">Actualiser la bibliothèque</button>
+          <button id="instruction-data" class="secondary" type="button">Ajouter les exemples guidés</button>
+        </div>
+        <p class="muted">Les exemples guidés contiennent des paires « demande → code » pour les six langages. Ils complètent ton code source, sans le remplacer.</p>
+      </section>
+
+      <section>
+        <h2><span class="step">1</span>Ajouter un projet</h2>
+        <p class="muted">Choisis un dossier local contenant du code que tu es autorisé à utiliser. K.AI crée automatiquement les ensembles d’entraînement et de validation.</p>
+        <form id="prepare-form">
+          <label for="source">Chemin du dossier source</label>
+          <input id="source" required placeholder="C:\Projects\my-code">
+          <label for="dataset-name">Nom du jeu de données</label>
+          <input id="dataset-name" required pattern="[A-Za-z0-9][A-Za-z0-9 _\-]{0,63}" placeholder="my-project">
+          <button type="submit">Ajouter le jeu de données</button>
+        </form>
+      </section>
+
+      <section>
+        <h2><span class="step">2</span>Composer les données</h2>
+        <p class="muted">Sélectionne les projets pour l’entraînement et, si besoin, réserve des projets entiers pour les tests. Un projet ne peut pas être dans les deux groupes.</p>
+        <div id="combine-list" class="muted">Loading saved datasets...</div>
+        <button id="combine-button" type="button">Créer le corpus combiné</button>
+        <p id="combined-status" class="muted"></p>
+      </section>
+
+      <section>
+        <h2><span class="step">3</span>Entraîner un modèle</h2>
+        <p class="notice">L’entraînement commence avec des poids aléatoires. Il utilise tes données, mais ne reprend pas un précédent checkpoint.</p>
+        <form id="train-form">
+          <label for="corpus">Corpus d’entraînement</label>
+          <select id="corpus" required></select>
+          <label for="run-name">Nom du nouveau checkpoint</label>
+          <input id="run-name" required pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,47}" placeholder="coding-run-1">
+          <label for="steps">Étapes d’entraînement</label>
+          <input id="steps" type="number" min="1" max="100000" value="2000" required>
+          <button id="train-button" type="submit">Lancer l’entraînement</button>
+        </form>
+      </section>
+
+      <section>
+        <h2><span class="step">4</span>Tester un modèle</h2>
+        <p class="muted">Décris la tâche et le langage pour guider la génération. Ce prototype reste expérimental : vérifie toujours le code produit.</p>
+        <form id="generate-form">
+          <label for="checkpoint">Checkpoint</label>
+          <select id="checkpoint" required></select>
+          <label for="language">Langage</label>
+          <select id="language" required>
+            <option>Python</option>
+            <option>JavaScript</option>
+            <option>PHP</option>
+            <option>HTML</option>
+            <option>CSS</option>
+            <option>SQL</option>
+          </select>
+          <label for="task">Que doit faire le code ?</label>
+          <textarea id="task" required maxlength="500" placeholder="Write a function that adds two numbers."></textarea>
+          <label for="prompt">Préfixe de code facultatif</label>
+          <textarea id="prompt" maxlength="4000" placeholder="def add(a, b):"></textarea>
+          <p class="muted">La demande et le préfixe doivent tenir dans la fenêtre de contexte du modèle. Reste concis.</p>
+          <label for="tokens">Maximum de nouveaux tokens (octets)</label>
+          <input id="tokens" type="number" min="1" max="512" value="200" required>
+          <button type="submit">Générer le code</button>
+        </form>
+        <pre id="completion" hidden></pre>
+      </section>
+
+      <section>
+        <h2>Évaluer un checkpoint</h2>
+        <p class="muted">Lance les 60 tests dans 6 langages pour mesurer la qualité de génération du code.</p>
+        <form id="evaluate-form">
+          <label for="evaluate-checkpoint">Checkpoint à évaluer</label>
+          <select id="evaluate-checkpoint" required></select>
+          <button type="submit" id="evaluate-button">Lancer l’évaluation</button>
+        </form>
+        <p id="evaluate-status" class="muted"></p>
+      </section>
+
+      <section class="wide">
+        <div class="section-heading"><h2>Activité en cours</h2><span id="task-pill" class="status-pill ready">En attente</span></div>
+        <p id="task-status" class="muted">Aucune préparation ou session d’entraînement n’est en cours.</p>
+        <pre id="task-log">Les détails des tâches apparaîtront ici.</pre>
+      </section>
+    </div>
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    let refreshTimer;
+
+    function formatBytes(value) {
+      if (value === null || value === undefined) return "missing";
+      if (value >= 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(2)} MiB`;
+      if (value >= 1024) return `${(value / 1024).toFixed(2)} KiB`;
+      return `${value} B`;
+    }
+
+    async function request(path, payload) {
+      const response = await fetch(path, {
+        method: payload ? "POST" : "GET",
+        headers: payload ? { "Content-Type": "application/json" } : {},
+        body: payload ? JSON.stringify(payload) : undefined
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || `Request failed (${response.status})`);
+      return result;
+    }
+
+    function renderDatasets(datasets) {
+      const container = byId("datasets");
+      const combineList = byId("combine-list");
+      container.replaceChildren();
+      combineList.replaceChildren();
+      if (!datasets.length) {
+        container.className = "empty-state";
+        container.textContent = "Aucun jeu de données. Ajoute un projet local pour commencer.";
+        combineList.textContent = "Ajoute d’abord au moins un projet.";
+        return;
+      }
+      container.className = "muted";
+      for (const dataset of datasets) {
+        const row = document.createElement("div");
+        row.className = "dataset";
+        const details = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "dataset-name";
+        name.textContent = dataset.name;
+        const sizes = document.createElement("div");
+        sizes.className = "dataset-meta";
+        sizes.textContent = `Train ${formatBytes(dataset.train_bytes)} · Validation ${formatBytes(dataset.val_bytes)} · ${dataset.train_files ?? "?"} / ${dataset.val_files ?? "?"} files`;
+        details.append(name, sizes);
+        const state = document.createElement("span");
+        state.className = dataset.available ? "muted" : "notice";
+        state.textContent = dataset.available ? "Prêt" : "Fichiers manquants";
+        row.append(details, state);
+        container.append(row);
+
+        const choice = document.createElement("div");
+        choice.className = "dataset";
+        const label = document.createElement("span");
+        label.textContent = `${dataset.name} — ${formatBytes(dataset.train_bytes)} train`;
+        const trainChoice = document.createElement("input");
+        trainChoice.type = "checkbox";
+        trainChoice.className = "check dataset-train-choice";
+        trainChoice.value = dataset.name;
+        trainChoice.checked = dataset.available;
+        trainChoice.disabled = !dataset.available;
+        const trainLabel = document.createElement("label");
+        trainLabel.className = "dataset-role";
+        trainLabel.append(trainChoice, document.createTextNode("Train"));
+        const testChoice = document.createElement("input");
+        testChoice.type = "checkbox";
+        testChoice.className = "check dataset-test-choice";
+        testChoice.value = dataset.name;
+        testChoice.disabled = !dataset.available;
+        const testLabel = document.createElement("label");
+        testLabel.className = "dataset-role";
+        testLabel.append(testChoice, document.createTextNode("Test"));
+        trainChoice.addEventListener("change", () => {
+          if (trainChoice.checked) testChoice.checked = false;
+        });
+        testChoice.addEventListener("change", () => {
+          if (testChoice.checked) trainChoice.checked = false;
+        });
+        choice.append(label, trainLabel, testLabel);
+        combineList.append(choice);
+      }
+    }
+
+    function renderCheckpoints(checkpoints) {
+      const select = byId("checkpoint");
+      const evaluateSelect = byId("evaluate-checkpoint");
+      const previous = select.value;
+      const evaluatePrevious = evaluateSelect.value;
+      
+      select.replaceChildren();
+      evaluateSelect.replaceChildren();
+      
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = checkpoints.length ? "Choisir un checkpoint" : "Aucun checkpoint entraîné";
+      select.append(placeholder);
+      
+      const evaluatePlaceholder = document.createElement("option");
+      evaluatePlaceholder.value = "";
+      evaluatePlaceholder.textContent = checkpoints.length ? "Choisir un checkpoint" : "Aucun checkpoint entraîné";
+      evaluateSelect.append(evaluatePlaceholder);
+      
+      for (const name of checkpoints) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        select.append(option);
+        
+        const evaluateOption = document.createElement("option");
+        evaluateOption.value = name;
+        evaluateOption.textContent = name;
+        evaluateSelect.append(evaluateOption);
+      }
+      if (checkpoints.includes(previous)) select.value = previous;
+      if (checkpoints.includes(evaluatePrevious)) evaluateSelect.value = evaluatePrevious;
+    }
+
+    function renderCorpora(corpora) {
+      const select = byId("corpus");
+      const previous = select.value;
+      select.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = corpora.length ? "Choisir un corpus" : "Aucun corpus disponible";
+      select.append(placeholder);
+      for (const corpus of corpora) {
+        const option = document.createElement("option");
+        option.value = corpus.name;
+        option.textContent = `${corpus.name} · ${formatBytes(corpus.train_bytes)} entraînement${corpus.has_test ? " · test séparé" : ""}`;
+        select.append(option);
+      }
+      if (corpora.some((corpus) => corpus.name === previous)) select.value = previous;
+      else if (corpora.some((corpus) => corpus.name === "recommended-corpus-v1")) select.value = "recommended-corpus-v1";
+    }
+
+    async function refresh() {
+      try {
+        const state = await request("/api/state");
+        renderDatasets(state.datasets);
+        renderCheckpoints(state.checkpoints);
+        renderCorpora(state.corpora || []);
+        byId("dataset-count").textContent = state.datasets.length;
+        byId("checkpoint-count").textContent = state.checkpoints.length;
+        const readyDatasets = state.datasets.filter((dataset) => dataset.available).length;
+        byId("library-status").textContent = readyDatasets ? `${readyDatasets} prêt${readyDatasets > 1 ? "s" : ""}` : "À configurer";
+        byId("library-status").className = `status-pill${readyDatasets ? " ready" : ""}`;
+        byId("combined-status").textContent = state.combined_exists
+          ? "Corpus combiné disponible dans data\\combined."
+          : "Crée un corpus combiné avant l’entraînement.";
+        const task = state.task;
+        byId("task-status").textContent = task.running
+          ? `${task.label || "Tâche"} est en cours…`
+          : task.label
+            ? `${task.label} ${task.return_code === 0 ? "est terminée." : "s’est terminée avec une erreur."}`
+            : "Aucune préparation ou session d’entraînement n’est en cours.";
+        byId("task-log").textContent = task.log || "Les détails des tâches apparaîtront ici.";
+        byId("train-button").disabled = task.running;
+        byId("workspace-status").textContent = task.running ? "Occupé" : "Prêt";
+        byId("task-pill").textContent = task.running ? "En cours" : "En attente";
+        byId("task-pill").className = `status-pill ${task.running ? "busy" : "ready"}`;
+        if (task.running) {
+          clearTimeout(refreshTimer);
+          refreshTimer = setTimeout(refresh, 1500);
+        }
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+    }
+
+    function showMessage(text, isError = false) {
+      byId("message").textContent = text;
+      byId("message").style.color = isError ? "#ff9a9a" : "#b9d5ff";
+    }
+
+    byId("prepare-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const result = await request("/api/prepare", {
+          source: byId("source").value.trim(),
+          name: byId("dataset-name").value.trim()
+        });
+        showMessage(`✓ ${result.message}`);
+        await refresh();
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+    });
+
+    byId("combine-button").addEventListener("click", async () => {
+      const datasets = [...document.querySelectorAll(".dataset-train-choice:checked")]
+        .map((checkbox) => checkbox.value);
+      const holdoutDatasets = [...document.querySelectorAll(".dataset-test-choice:checked")]
+        .map((checkbox) => checkbox.value);
+      try {
+        const result = await request("/api/combine", {
+          datasets,
+          holdout_datasets: holdoutDatasets
+        });
+        showMessage(`✓ ${result.message}`);
+        await refresh();
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+    });
+
+    byId("train-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!confirm("Cette action entraîne un nouveau modèle avec des poids aléatoires. Continuer ?")) return;
+      try {
+        const result = await request("/api/train", {
+          name: byId("run-name").value.trim(),
+          steps: Number(byId("steps").value),
+          corpus: byId("corpus").value
+        });
+        showMessage(`✓ ${result.message}`);
+        await refresh();
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+    });
+
+    byId("generate-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitButton = event.submitter;
+      if (submitButton) submitButton.disabled = true;
+      byId("completion").hidden = false;
+      byId("completion").textContent = "Génération locale en cours…";
+      try {
+        const result = await request("/api/generate", {
+          checkpoint: byId("checkpoint").value,
+          language: byId("language").value,
+          task: byId("task").value.trim(),
+          prompt: byId("prompt").value,
+          max_new_tokens: Number(byId("tokens").value)
+        });
+        byId("completion").textContent = result.completion;
+      } catch (error) {
+        byId("completion").textContent = error.message;
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
+    });
+
+    byId("evaluate-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const checkpoint = byId("evaluate-checkpoint").value;
+      byId("evaluate-button").disabled = true;
+      byId("evaluate-status").textContent = "Lancement de l’évaluation…";
+      try {
+        const result = await request("/api/evaluate", {
+          checkpoint: checkpoint
+        });
+        byId("evaluate-status").textContent = `✓ ${result.message}`;
+        showMessage(`✓ Checkpoint « ${checkpoint} » évalué. Consulte les résultats dans l’évaluateur.`);
+        await refresh();
+      } catch (error) {
+        byId("evaluate-status").textContent = `Erreur : ${error.message}`;
+        showMessage(error.message, true);
+      } finally {
+        byId("evaluate-button").disabled = false;
+      }
+    });
+
+    byId("refresh").addEventListener("click", refresh);
+    byId("instruction-data").addEventListener("click", async () => {
+      const button = byId("instruction-data");
+      button.disabled = true;
+      try {
+        const result = await request("/api/create-instruction-dataset", { name: "instruction-code-v1" });
+        showMessage(`✓ ${result.message}`);
+        await refresh();
+      } catch (error) {
+        showMessage(error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+    refresh();
+  </script>
+</body>
+</html>

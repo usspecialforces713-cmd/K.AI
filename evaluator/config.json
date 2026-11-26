@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "score_weights": {
+    "syntax": 25,
+    "task_fulfillment": 40,
+    "relevance": 15,
+    "completeness": 10,
+    "behavioral_correctness": 10
+  },
+  "generation": {
+    "max_new_tokens": 256,
+    "temperature": 0.7,
+    "top_k": 20,
+    "seed": 20261006
+  },
+  "sandbox": {
+    "enabled": false,
+    "docker_image": "python:3.12-alpine",
+    "timeout_seconds": 3,
+    "memory": "128m",
+    "cpus": "0.5",
+    "pids_limit": 32
+  }
+}

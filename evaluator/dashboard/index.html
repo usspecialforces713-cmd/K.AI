@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K.AI · Résultats d’évaluation</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Segoe UI", sans-serif; background: #10131a; color: #edf0f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 20px max(20px, calc((100vw - 1180px) / 2)); background: #151923; border-bottom: 1px solid #29303d; }
+    header a { color: #91b9ff; }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 20px 48px; }
+    h1 { margin: 0 0 6px; font-size: 24px; } h2 { font-size: 18px; margin: 0 0 14px; }
+    p, .muted { color: #9da8b9; font-size: 13px; line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    section { min-width: 0; padding: 18px; background: #171c26; border: 1px solid #29303d; border-radius: 10px; }
+    section.wide { grid-column: 1 / -1; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .card { padding: 12px; background: #10141c; border-radius: 7px; }
+    .card strong { display: block; font-size: 20px; margin-top: 4px; }
+    label { display: block; font-size: 13px; color: #c6ceda; margin: 8px 0; }
+    select, button { border: 1px solid #374152; border-radius: 6px; padding: 9px 11px; background: #10141c; color: #edf0f7; font: inherit; }
+    button { background: #91b9ff; color: #10131a; border: 0; font-weight: 650; cursor: pointer; margin-left: 8px; }
+    .bar { display: grid; grid-template-columns: minmax(100px, 150px) 1fr 55px; gap: 9px; align-items: center; margin: 9px 0; font-size: 13px; }
+    .track { height: 12px; background: #0c0f15; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; background: #91b9ff; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid #29303d; text-align: left; }
+    th { color: #9da8b9; } pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; max-height: 400px; overflow: auto; background: #0c0f15; border: 1px solid #29303d; border-radius: 6px; }
+    #inspection { margin-top: 14px; }
+    @media(max-width: 750px) { .grid { grid-template-columns: 1fr; } section.wide { grid-column: auto; } .cards { grid-template-columns: repeat(2, 1fr); } .bar { grid-template-columns: 90px 1fr 48px; } }
+  </style>
+</head>
+<body>
+  <header><a href="/">← Retour à l’atelier K.AI</a><h1>Résultats d’évaluation</h1><p>Chaque score utilise le même benchmark versionné. Le code généré reste non fiable tant qu’il n’a pas été vérifié.</p></header>
+  <main>
+    <section class="wide">
+      <h2>Vue d’ensemble</h2>
+      <div class="cards">
+        <div class="card">Checkpoints évalués<strong id="checkpoint-count">0</strong></div>
+        <div class="card">Tests par session<strong id="test-count">0</strong></div>
+        <div class="card">Meilleur checkpoint<strong id="best-checkpoint">—</strong></div>
+        <div class="card">Dernier checkpoint<strong id="latest-checkpoint">—</strong></div>
+      </div>
+    </section>
+    <div class="grid" style="margin-top:16px">
+      <section><h2>Score par checkpoint</h2><div id="checkpoint-chart" class="muted">Aucun résultat. Lance une évaluation depuis l’atelier.</div></section>
+      <section><h2>Performance par langage</h2><div id="language-chart" class="muted">Aucun résultat.</div></section>
+      <section><h2>Priorité de la prochaine itération</h2><div id="recommendation" class="muted">Une évaluation est nécessaire pour proposer une priorité.</div></section>
+      <section><h2>Analyse des erreurs</h2><div id="error-analysis" class="muted">Aucune erreur enregistrée.</div></section>
+      <section><h2>Examiner un test</h2>
+        <label for="checkpoint-select">Checkpoint</label><select id="checkpoint-select"></select>
+        <label for="test-select">Test du benchmark</label><select id="test-select"></select>
+        <div id="inspection" class="muted">Choisis un checkpoint et un test.</div>
+      </section>
+      <section class="wide"><h2>Comparaison des checkpoints</h2><div id="comparison" class="muted">Évalue au moins deux checkpoints pour comparer leur progression.</div></section>
+    </div>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id);
+    let state;
+    function bar(label, value) {
+      const row = document.createElement("div"); row.className = "bar";
+      const name = document.createElement("span"); name.textContent = label;
+      const track = document.createElement("div"); track.className = "track";
+      const fill = document.createElement("div"); fill.className = "fill"; fill.style.width = `${Math.max(0, Math.min(100, value))}%`; track.append(fill);
+      const score = document.createElement("span"); score.textContent = `${Number(value).toFixed(1)}%`;
+      row.append(name, track, score); return row;
+    }
+    function render() {
+      const runs = state.runs || [];
+      el("checkpoint-count").textContent = runs.length;
+      el("test-count").textContent = runs.length ? runs[0].total_tests : 0;
+      if (!runs.length) return;
+      const sorted = [...runs].sort((a, b) => a.checkpoint_step - b.checkpoint_step);
+      const best = [...runs].sort((a, b) => b.overall_score - a.overall_score)[0];
+      el("best-checkpoint").textContent = `${best.checkpoint} (${best.overall_score.toFixed(1)}%)`;
+      el("latest-checkpoint").textContent = runs[0].checkpoint;
+      el("checkpoint-chart").replaceChildren(...sorted.map((run) => bar(run.checkpoint, run.overall_score)));
+      const languages = ["Python", "JavaScript", "PHP", "HTML", "CSS", "SQL"];
+      el("language-chart").replaceChildren(...languages.map((language) => {
+        const scores = runs.map((run) => run.score_by_language[language]).filter((score) => score !== undefined);
+        const value = scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0;
+        return bar(language, value);
+      }));
+      const frequencies = {};
+      for (const run of runs) for (const [error, count] of Object.entries(run.error_frequency || {})) frequencies[error] = (frequencies[error] || 0) + count;
+      const errors = Object.entries(frequencies).sort((a, b) => b[1] - a[1]);
+      const latest = runs[0];
+      const weakestLanguage = Object.entries(latest.score_by_language || {}).sort((left, right) => left[1] - right[1])[0];
+      const recommendation = el("recommendation");
+      recommendation.replaceChildren();
+      const priority = document.createElement("p");
+      const errorName = errors[0] ? errors[0][0] : "aucune erreur dominante";
+      priority.textContent = weakestLanguage
+        ? `Priorité : enrichis les exemples guidés pour ${weakestLanguage[0]} (${Number(weakestLanguage[1]).toFixed(1)}%), puis vérifie ${errorName}. Réévalue ensuite ce checkpoint.`
+        : "Les résultats ne contiennent pas encore de score par langage.";
+      recommendation.append(priority);
+      el("error-analysis").replaceChildren(...(errors.length ? errors.map(([error, count]) => {
+        const row = document.createElement("div"); row.className = "bar";
+        const name = document.createElement("span"); name.textContent = error;
+        const track = document.createElement("div"); track.className = "track";
+        const fill = document.createElement("div"); fill.className = "fill"; fill.style.width = `${Math.min(100, 100 * count / errors[0][1])}%`; track.append(fill);
+        const value = document.createElement("span"); value.textContent = count;
+        row.append(name, track, value); return row;
+      }) : [document.createTextNode("No errors recorded.")]));
+      const table = document.createElement("table");
+      const languagesHeader = languages.map((language) => `<th>${language}</th>`).join("");
+      table.innerHTML = `<thead><tr><th>Checkpoint</th><th>Step</th><th>Overall</th>${languagesHeader}</tr></thead>`;
+      const body = document.createElement("tbody");
+      for (const run of sorted) {
+        const row = document.createElement("tr");
+        for (const value of [run.checkpoint, run.checkpoint_step, `${run.overall_score.toFixed(1)}%`, ...languages.map((language) => run.score_by_language[language] === undefined ? "—" : `${run.score_by_language[language].toFixed(1)}%`)]) {
+          const cell = document.createElement("td"); cell.textContent = value; row.append(cell);
+        }
+        body.append(row);
+      }
+      table.append(body);
+      const changes = document.createElement("div");
+      changes.className = "muted";
+      const noteworthy = (state.changes || []).filter((change) => change.status !== "unchanged");
+      if (!noteworthy.length) changes.textContent = "Aucune progression ou régression mesurable par langage entre les checkpoints évalués.";
+      for (const change of noteworthy) {
+        const line = document.createElement("p");
+        line.textContent = `${change.language}: ${change.from_checkpoint} → ${change.to_checkpoint}: ${change.change_points > 0 ? "+" : ""}${change.change_points.toFixed(1)} points (${change.status === "improved" ? "amélioration" : "régression"})`;
+        changes.append(line);
+      }
+      el("comparison").replaceChildren(table, changes);
+      const select = el("checkpoint-select"); select.replaceChildren(...runs.map((run) => {
+        const option = document.createElement("option"); option.value = run.checkpoint; option.textContent = run.checkpoint; return option;
+      }));
+      loadDetails();
+    }
+    async function loadDetails() {
+      const checkpoint = el("checkpoint-select").value;
+      if (!checkpoint) return;
+      const response = await fetch(`/api/evaluator/results?checkpoint=${encodeURIComponent(checkpoint)}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load test details");
+      const tests = data.details;
+      const select = el("test-select"); const prior = select.value;
+      select.replaceChildren(...tests.map((test) => { const option = document.createElement("option"); option.value = test.test_id; option.textContent = `${test.test_id} · ${test.score.toFixed(1)}%`; return option; }));
+      if (tests.some((test) => test.test_id === prior)) select.value = prior;
+      const selected = tests.find((test) => test.test_id === select.value);
+      const output = data.outputs.find((item) => item.test_id === select.value);
+      if (!selected) return;
+      const content = document.createElement("div");
+      const fields = [
+        ["Language / difficulty", `${selected.language} / ${selected.difficulty}`],
+        ["Request", selected.request],
+        ["Expected behavior", selected.expected_behavior],
+        ["Expected language", selected.expected_language || selected.language],
+        ["Detected languages", JSON.stringify(selected.detected_languages || [])],
+        ["Syntax valid", String(selected.syntax_valid ?? selected.validation?.syntax === 1)],
+        ["Task fulfilled", String(selected.task_fulfilled ?? selected.validation?.task_fulfillment === 1)],
+        ["Complete", String(selected.complete ?? selected.validation?.completeness === 1)],
+        ["Result", selected.result || (selected.correct ? "PASS" : "FAIL")],
+        ["Automatic validation", JSON.stringify(selected.validation, null, 2)],
+        ["AI evaluation", JSON.stringify(selected.ai_evaluation, null, 2)],
+        ["Final score", `${selected.score.toFixed(2)}/100 · ${selected.correct ? "pass" : "not proven correct"}`],
+        ["Detected errors", selected.errors.join(", ") || "GOOD"],
+        ["Generated output", output ? output.generated_code : "No generated output saved"],
+      ];
+      for (const [label, value] of fields) { const heading = document.createElement("strong"); heading.textContent = label; const pre = document.createElement("pre"); pre.textContent = value; content.append(heading, pre); }
+      el("inspection").replaceChildren(content);
+    }
+    el("checkpoint-select").addEventListener("change", loadDetails);
+    el("test-select").addEventListener("change", loadDetails);
+    fetch("/api/evaluator/state").then((response) => response.json()).then((data) => { state = data; render(); }).catch((error) => { el("checkpoint-chart").textContent = error.message; });
+  </script>
+</body>
+</html>
