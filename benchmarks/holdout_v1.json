@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "description": "Held-out coding tasks that do not appear in instruction-code-v2. Use this benchmark to measure generalization rather than memorization.",
+  "tests": [
+    {
+      "id": "holdout_python_area_001",
+      "language": "Python",
+      "request": "Create a function named area_of_rectangle that returns the area of a rectangle.",
+      "prefix": "",
+      "expected_behavior": "Defines area_of_rectangle(width, height) and returns width multiplied by height.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["area_of_rectangle"]}
+    },
+    {
+      "id": "holdout_python_celsius_002",
+      "language": "Python",
+      "request": "Write a function named celsius_to_fahrenheit that converts a temperature from Celsius to Fahrenheit.",
+      "prefix": "",
+      "expected_behavior": "Defines celsius_to_fahrenheit(celsius) and returns celsius multiplied by 9/5 plus 32.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["celsius_to_fahrenheit"]}
+    },
+    {
+      "id": "holdout_python_positive_003",
+      "language": "Python",
+      "request": "Create a function named is_positive that checks whether a number is greater than zero.",
+      "prefix": "",
+      "expected_behavior": "Defines is_positive(number) and returns a boolean.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["is_positive"]}
+    },
+    {
+      "id": "holdout_python_first_004",
+      "language": "Python",
+      "request": "Write a function named first_item that returns the first item of a list or None when the list is empty.",
+      "prefix": "",
+      "expected_behavior": "Defines first_item(items) and returns the first element or None.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["first_item"]}
+    },
+    {
+      "id": "holdout_python_join_005",
+      "language": "Python",
+      "request": "Create a function named join_words that joins a list of words with spaces.",
+      "prefix": "",
+      "expected_behavior": "Defines join_words(words) and returns the words joined by a single space.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["join_words"]}
+    },
+    {
+      "id": "holdout_python_median_006",
+      "language": "Python",
+      "request": "Write a function named median that returns the middle value of a sorted list of numbers.",
+      "prefix": "",
+      "expected_behavior": "Defines median(numbers) and returns the middle element.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["median"]}
+    },
+    {
+      "id": "holdout_js_area_007",
+      "language": "JavaScript",
+      "request": "Create a function named areaOfRectangle that returns the area of a rectangle.",
+      "prefix": "",
+      "expected_behavior": "Defines areaOfRectangle(width, height) and returns width multiplied by height.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["areaOfRectangle"]}
+    },
+    {
+      "id": "holdout_js_celsius_008",
+      "language": "JavaScript",
+      "request": "Write a function named celsiusToFahrenheit that converts a temperature from Celsius to Fahrenheit.",
+      "prefix": "",
+      "expected_behavior": "Defines celsiusToFahrenheit(celsius) and returns celsius multiplied by 9/5 plus 32.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["celsiusToFahrenheit"]}
+    },
+    {
+      "id": "holdout_js_positive_009",
+      "language": "JavaScript",
+      "request": "Create a function named isPositive that checks whether a number is greater than zero.",
+      "prefix": "",
+      "expected_behavior": "Defines isPositive(number) and returns a boolean.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["isPositive"]}
+    },
+    {
+      "id": "holdout_js_first_010",
+      "language": "JavaScript",
+      "request": "Write a function named firstItem that returns the first item of an array or null when the array is empty.",
+      "prefix": "",
+      "expected_behavior": "Defines firstItem(items) and returns the first element or null.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["firstItem"]}
+    },
+    {
+      "id": "holdout_js_join_011",
+      "language": "JavaScript",
+      "request": "Create a function named joinWords that joins a list of words with spaces.",
+      "prefix": "",
+      "expected_behavior": "Defines joinWords(words) and returns the words joined by a single space.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["joinWords"]}
+    },
+    {
+      "id": "holdout_js_median_012",
+      "language": "JavaScript",
+      "request": "Write a function named median that returns the middle value of a sorted array of numbers.",
+      "prefix": "",
+      "expected_behavior": "Defines median(numbers) and returns the middle element.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["median"]}
+    },
+    {
+      "id": "holdout_php_area_013",
+      "language": "PHP",
+      "request": "Create a function named areaOfRectangle that returns the area of a rectangle.",
+      "prefix": "",
+      "expected_behavior": "Defines areaOfRectangle($width, $height) and returns the product.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["areaOfRectangle"]}
+    },
+    {
+      "id": "holdout_php_celsius_014",
+      "language": "PHP",
+      "request": "Write a function named celsiusToFahrenheit that converts a temperature from Celsius to Fahrenheit.",
+      "prefix": "",
+      "expected_behavior": "Defines celsiusToFahrenheit($celsius) and returns the converted value.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["celsiusToFahrenheit"]}
+    },
+    {
+      "id": "holdout_php_positive_015",
+      "language": "PHP",
+      "request": "Create a function named isPositive that checks whether a number is greater than zero.",
+      "prefix": "",
+      "expected_behavior": "Defines isPositive($number) and returns a boolean.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["isPositive"]}
+    },
+    {
+      "id": "holdout_php_first_016",
+      "language": "PHP",
+      "request": "Write a function named firstItem that returns the first item of an array or null when the array is empty.",
+      "prefix": "",
+      "expected_behavior": "Defines firstItem($items) and returns the first element or null.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["firstItem"]}
+    },
+    {
+      "id": "holdout_php_join_017",
+      "language": "PHP",
+      "request": "Create a function named joinWords that joins a list of words with spaces.",
+      "prefix": "",
+      "expected_behavior": "Defines joinWords($words) and returns the words joined by a single space.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "easy",
+      "checks": {"required_functions": ["joinWords"]}
+    },
+    {
+      "id": "holdout_php_median_018",
+      "language": "PHP",
+      "request": "Write a function named median that returns the middle value of a sorted array of numbers.",
+      "prefix": "",
+      "expected_behavior": "Defines median($numbers) and returns the middle element.",
+      "validation_type": "syntax_and_structure",
+      "difficulty": "medium",
+      "checks": {"required_functions": ["median"]}
+    }
+  ]
+}

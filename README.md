@@ -3,35 +3,74 @@
 This project trains a small GPT-style language model **from random
 initialization** and runs it locally. It is a learning prototype, not a
 Codex-level assistant. The model is byte-level, so it can represent code in
-many languages, but this initial milestone only asks you to prepare Python
-training data.
+many languages, and the current pipeline covers Python, JavaScript, PHP, HTML,
+CSS, and SQL.
+
+## Why the first model answered in the wrong language
+
+The original corpus (`data\train.txt`) was 140.6 MB, but **127.5 MB (90.7%)**
+came from one Unity/C++ project. In the first 5 MB alone, `using UnityEngine`
+appeared 429 times, `namespace` 921 times, and `#include` 955 times, while
+`def` appeared only 239 times. The model learned to continue C# even when the
+prompt said `# Language: Python`.
+
+The instruction envelope used by the dashboard and evaluator appeared only
+twice in the entire corpus, and the model has roughly **0.85M parameters with
+a 128-byte context**. More training steps cannot fix a data mismatch that
+large: the best old checkpoint reached step 45,000 and still scored 0/60 on the
+benchmark, with 31 of 60 outputs in the wrong language.
+
+The repository now ships a balanced pipeline:
+
+```powershell
+python create_instruction_corpus.py
+python build_balanced_corpus.py
+```
+
+`build_balanced_corpus.py` excludes the Unity dump, removes near-duplicate
+generated code, drops mostly non-ASCII blocks, keeps `planning-app` fully held
+out, and mixes `instruction-code-v2` into training several times. It writes
+`data\kai-balanced-v1\` with about 0.9 MB of training text, 36 KB of
+validation text, and a 48 KB held-out project test file.
+
+Clean data fixes the language collapse, but a 0.85M-parameter byte model still
+cannot reliably answer free-form requests. Use the LoRA path below when you
+need correct code, and treat the from-scratch model as the learning baseline.
 
 ## Recommended workflow
 
 Use this order for each improvement cycle:
 
-1. Start the dashboard with `python web_app.py` and add only code you are
-   allowed to use. Click **Ajouter les exemples guidés** to create the small,
-   versioned `instruction-code-v1` dataset. It teaches the dashboard prompt
-   format (language + request followed by code) in Python, JavaScript, PHP,
-   HTML, CSS, and SQL.
-2. In **Composer les données**, include that instruction dataset alongside
-   relevant local source projects. Reserve one complete project as **Test**;
-   do not use that project for training or validation.
-   The repository includes `data/recommended-corpus-v1` as a safe example:
-   `coding data set` plus `instruction-code-v1` for training, with
-   `planning-app` held out for testing. Select this corpus in the training form
-   when you want to reproduce the baseline workflow.
-3. Train a checkpoint, then run **Évaluer un checkpoint**. Read the
-   evaluation page's *Priorité de la prochaine itération*: it identifies the
-   weakest language and the most frequent failure mode.
-4. Add new, reviewed prompt/code examples for that weak language and repeat.
-   Do not add benchmark answers verbatim to the training corpus, otherwise the
-   score will no longer measure generalization.
-5. When the local baseline has a stable dataset and benchmark, use the Qwen
-   LoRA workflow below for a capable model. The from-scratch model is useful
-   for learning the pipeline but is not expected to become a dependable coding
-   assistant.
+1. Build the curated instruction set and the balanced corpus:
+
+   ```powershell
+   python create_instruction_corpus.py
+   python build_balanced_corpus.py
+   ```
+
+   This creates `data\instruction-code-v2\` and `data\kai-balanced-v1\`.
+   The builder holds out `planning-app` completely and records every source,
+   dropped block, and excluded dataset in
+   `data\kai-balanced-v1\manifest.json`.
+
+2. Train a checkpoint on `kai-balanced-v1`, then run **Évaluer un checkpoint**
+   in the dashboard or `python -m evaluator run --checkpoint <name>`. Read
+   *Priorité de la prochaine itération*: it identifies the weakest language
+   and the most frequent failure mode.
+
+3. Add new, reviewed prompt/code examples for that weak language, rebuild, and
+   repeat. Do not add benchmark answers verbatim to the training corpus,
+   otherwise the score stops measuring generalization.
+
+4. Check real generalization with the held-out benchmark, whose tasks are not
+   in `instruction-code-v2`:
+
+   ```powershell
+   python -m evaluator run --checkpoint <name> --benchmark benchmarks\holdout_v1.json
+   ```
+
+5. Use the Qwen LoRA workflow below when you need a model that can actually
+   answer requests. The from-scratch model is the learning baseline.
 
 ## Requirements
 
@@ -124,6 +163,39 @@ contents of every selected dataset before combining them. Corpus preparation
 and combination retain the complete byte contents of accepted source files;
 the combiner adds separators between source datasets.
 
+### Rebuild the balanced corpus (recommended)
+
+The original `data\train.txt` mixed every cataloged project, and one 127 MB
+Unity/C++ folder drowned out the six target languages. The balanced builder
+replaces that file with a deduplicated, instruction-aware corpus:
+
+```powershell
+python create_instruction_corpus.py
+python build_balanced_corpus.py
+```
+
+`create_instruction_corpus.py` writes 66 reviewed prompt/code examples to
+`data\instruction-code-v2\` (56 train, 10 validation). Every example uses the
+same `# Language: ...; Request: ...` envelope as the dashboard.
+
+`build_balanced_corpus.py`:
+
+- reads `my-python-project`, `kai-python`, `nlium-website-source`, and
+  `coding data set`;
+- excludes the Unity dump, the aggregate that contains the holdout, and the
+  duplicate datasets with inverted splits (all listed in the manifest);
+- removes exact and digit-normalized duplicates, which collapses the 500
+  generated `calculate_N` copies;
+- drops blocks that are more than 10% non-ASCII (translation tables);
+- keeps `planning-app` entirely out of training and validation;
+- mixes the instruction set into training four times;
+- writes `train.txt`, `val.txt`, `test.txt`, and `manifest.json` under
+  `data\kai-balanced-v1\`.
+
+The resulting corpus is small but balanced. It teaches the prototype the
+prompt envelope and the target languages; it is not a substitute for a large
+licensed code corpus.
+
 ## Local browser dashboard
 
 Start the local interface from PowerShell:
@@ -151,7 +223,9 @@ The from-scratch byte-level model is kept as an educational baseline. For a
 more capable starting point, the optional `finetune.py` path adapts
 `Qwen/Qwen2.5-Coder-0.5B` with LoRA, so the original model weights are not
 modified and only a small adapter is saved. This downloads the public base
-model when run and requires a Colab GPU for a practical experiment.
+model when run and requires a Colab GPU for a practical experiment. If quality
+matters more than speed, pass `--model-id Qwen/Qwen2.5-Coder-1.5B`; the LoRA
+code is model-agnostic as long as the tokenizer and adapter settings fit.
 
 First prepare Python-focused project datasets as above, reserving at least one
 entire project for testing. For example, combine two training projects and one
@@ -182,9 +256,9 @@ Run the training command in Colab, adjusting the Drive paths if needed:
 
 ```python
 !python finetune.py \
-  --train-file "/content/drive/MyDrive/K.AI/data/combined-python-v1/train.txt" \
-  --val-file "/content/drive/MyDrive/K.AI/data/combined-python-v1/val.txt" \
-  --test-file "/content/drive/MyDrive/K.AI/data/combined-python-v1/test.txt" \
+  --train-file "/content/drive/MyDrive/K.AI/data/kai-balanced-v1/train.txt" \
+  --val-file "/content/drive/MyDrive/K.AI/data/kai-balanced-v1/val.txt" \
+  --test-file "/content/drive/MyDrive/K.AI/data/kai-balanced-v1/test.txt" \
   --output "/content/drive/MyDrive/K.AI/checkpoints/qwen-python-v1" \
   --steps 1000 --eval-interval 100 --max-seq-length 512 \
   --batch-size 2 --gradient-accumulation-steps 8
@@ -198,9 +272,9 @@ run is interrupted, rerun with `--resume-from` pointing to
 `--steps` higher than the saved step. For example:
 
 ```python
-!python finetune.py --train-file "/content/drive/MyDrive/K.AI/data/combined-python-v1/train.txt" \
-  --val-file "/content/drive/MyDrive/K.AI/data/combined-python-v1/val.txt" \
-  --test-file "/content/drive/MyDrive/K.AI/data/combined-python-v1/test.txt" \
+!python finetune.py --train-file "/content/drive/MyDrive/K.AI/data/kai-balanced-v1/train.txt" \
+  --val-file "/content/drive/MyDrive/K.AI/data/kai-balanced-v1/val.txt" \
+  --test-file "/content/drive/MyDrive/K.AI/data/kai-balanced-v1/test.txt" \
   --output "/content/drive/MyDrive/K.AI/checkpoints/qwen-python-v1" \
   --resume-from "/content/drive/MyDrive/K.AI/checkpoints/qwen-python-v1/latest" \
   --steps 1500 --eval-interval 100 --max-seq-length 512 \
@@ -277,6 +351,22 @@ python -m evaluator compare coding-run-1 coding-run-3
 python -m evaluator report coding-run-3
 python -m evaluator test --language Python
 ```
+
+### Held-out generalization benchmark
+
+`benchmarks\code_generation.json` overlaps the curated instruction concepts,
+so a high score there is mostly a sanity check that the model learned the
+format and the target languages. `benchmarks\holdout_v1.json` contains 18
+different tasks (rectangle area, temperature conversion, first item, joining
+words, median) that do not appear in `instruction-code-v2`. Run it separately:
+
+```powershell
+python -m evaluator run --checkpoint kai-balanced-v1 `
+  --benchmark benchmarks\holdout_v1.json
+```
+
+Report both numbers. The main benchmark measures format and language learning;
+the holdout benchmark measures whether the model can handle new requests.
 
 `compare` reuses each checkpoint's latest report only if its benchmark test IDs
 match; otherwise it evaluates it again. Checkpoint prompts and per-test random
@@ -373,3 +463,8 @@ useful general coding assistant. A real coding assistant also needs much larger
 permissioned datasets, instruction and fill-in-the-middle training, reliable
 code benchmarks, and substantial compute. Add image understanding and
 project-editing tools only after the text model and evaluation pipeline work.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Training data and checkpoints are not distributed
+with this repository; review the license of every corpus you add.
