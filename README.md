@@ -37,6 +37,13 @@ Clean data fixes the language collapse, but a 0.85M-parameter byte model still
 cannot reliably answer free-form requests. Use the LoRA path below when you
 need correct code, and treat the from-scratch model as the learning baseline.
 
+Measured results are in [`docs/RESULTS.md`](docs/RESULTS.md). In short: the
+balanced checkpoint scored 22.20/100 on the main benchmark and 19.45/100 on the
+unseen holdout, and a further instruction-tuned checkpoint scored 15.07 and
+12.96. None of them passed a single task. Instruction tuning lowered validation
+loss to 0.5956 while making the output worse, because the model memorized 56
+examples. More steps on this architecture will not produce a usable assistant.
+
 ## Recommended workflow
 
 Use this order for each improvement cycle:
@@ -437,6 +444,27 @@ python train.py --train-file data\train.txt --val-file data\val.txt `
 
 The best validation-loss checkpoint is written to `checkpoints\best.pt`.
 Training data, validation data, and checkpoints are ignored by Git by default.
+
+### Instruction-tune the balanced checkpoint
+
+The balanced corpus teaches code and the prompt envelope, but a single stage
+still drifts after a few tokens. A short second stage on the curated examples
+strengthens the request-to-code switch without discarding the code knowledge
+from the first stage:
+
+```powershell
+python train.py --resume-from checkpoints\kai-balanced-v1\best.pt `
+  --train-file data\instruction-code-v2\train.txt `
+  --val-file data\instruction-code-v2\val.txt `
+  --output checkpoints\kai-instruct-v1 `
+  --steps 600 --eval-interval 50 --eval-batches 5 `
+  --batch-size 16 --context-size 128 --embedding-size 128 `
+  --num-heads 4 --num-layers 4 --learning-rate 1e-4
+```
+
+`--resume-from` validates that the architecture arguments match the saved
+checkpoint. The second stage overfits the 56 examples by design, so judge it
+with the held-out benchmark, not only with its validation loss.
 
 ## Generate a completion
 

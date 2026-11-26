@@ -29,6 +29,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dropout", type=float, default=0.1)
     parser.add_argument("--learning-rate", type=float, default=3e-4)
     parser.add_argument("--seed", type=int, default=1337)
+    parser.add_argument(
+        "--resume-from",
+        type=Path,
+        help="continue training from an existing best.pt checkpoint",
+    )
     return parser.parse_args()
 
 
@@ -108,7 +113,35 @@ def main() -> None:
         "num_layers": args.num_layers,
         "dropout": args.dropout,
     }
-    model = GPTLanguageModel(**model_config).to(device)
+    if args.resume_from is not None:
+        if not args.resume_from.is_file():
+            raise FileNotFoundError(f"checkpoint not found: {args.resume_from}")
+        checkpoint = torch.load(
+            args.resume_from, map_location=device, weights_only=True
+        )
+        saved_config = checkpoint.get("model_config")
+        if not isinstance(saved_config, dict):
+            raise ValueError(f"invalid checkpoint config: {args.resume_from}")
+        mismatched = [
+            key
+            for key, value in model_config.items()
+            if saved_config.get(key) != value
+        ]
+        if mismatched:
+            raise ValueError(
+                "checkpoint architecture does not match the requested "
+                "arguments: " + ", ".join(mismatched)
+            )
+        model_config = saved_config
+        model = GPTLanguageModel(**model_config).to(device)
+        model.load_state_dict(checkpoint["model_state_dict"])
+        print(
+            f"Resumed from {args.resume_from} "
+            f"(step {checkpoint.get('step')}, "
+            f"val loss {checkpoint.get('val_loss', float('nan')):.4f})"
+        )
+    else:
+        model = GPTLanguageModel(**model_config).to(device)
     parameter_count = sum(parameter.numel() for parameter in model.parameters())
     print(f"Model parameters: {parameter_count:,}")
 
