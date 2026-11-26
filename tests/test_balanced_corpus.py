@@ -7,6 +7,8 @@ from pathlib import Path
 
 from build_balanced_corpus import build_corpus
 from create_instruction_corpus import CURATED, build_dataset
+from evaluator.benchmarks import load_benchmarks
+from evaluator.generation import format_prompt
 
 
 class InstructionCorpusTests(unittest.TestCase):
@@ -143,6 +145,18 @@ class BalancedCorpusTests(unittest.TestCase):
                 (data_root / "catalog.json").read_text(encoding="utf-8")
             )
             self.assertIn("balanced", catalog["datasets"])
+
+
+class HoldoutBenchmarkTests(unittest.TestCase):
+    def test_prompts_fit_the_context_and_do_not_reuse_training_requests(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        path = root / "benchmarks" / "holdout_v1.json"
+        cases = load_benchmarks(path)
+        self.assertEqual(len(cases), 18)
+        curated_requests = {request for _, request, _ in CURATED}
+        for case in cases:
+            self.assertLessEqual(len(format_prompt(case).encode("utf-8")), 128)
+            self.assertNotIn(case["request"], curated_requests)
 
 
 if __name__ == "__main__":

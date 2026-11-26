@@ -15,7 +15,7 @@
     {
       "id": "holdout_python_celsius_002",
       "language": "Python",
-      "request": "Write a function named celsius_to_fahrenheit that converts a temperature from Celsius to Fahrenheit.",
+      "request": "Write a function named celsius_to_fahrenheit that converts Celsius to Fahrenheit.",
       "prefix": "",
       "expected_behavior": "Defines celsius_to_fahrenheit(celsius) and returns celsius multiplied by 9/5 plus 32.",
       "validation_type": "syntax_and_structure",
@@ -35,7 +35,7 @@
     {
       "id": "holdout_python_first_004",
       "language": "Python",
-      "request": "Write a function named first_item that returns the first item of a list or None when the list is empty.",
+      "request": "Write a function named first_item that returns the first list item or None when empty.",
       "prefix": "",
       "expected_behavior": "Defines first_item(items) and returns the first element or None.",
       "validation_type": "syntax_and_structure",
@@ -75,7 +75,7 @@
     {
       "id": "holdout_js_celsius_008",
       "language": "JavaScript",
-      "request": "Write a function named celsiusToFahrenheit that converts a temperature from Celsius to Fahrenheit.",
+      "request": "Write a function named celsiusToFahrenheit that converts Celsius to Fahrenheit.",
       "prefix": "",
       "expected_behavior": "Defines celsiusToFahrenheit(celsius) and returns celsius multiplied by 9/5 plus 32.",
       "validation_type": "syntax_and_structure",
@@ -95,7 +95,7 @@
     {
       "id": "holdout_js_first_010",
       "language": "JavaScript",
-      "request": "Write a function named firstItem that returns the first item of an array or null when the array is empty.",
+      "request": "Write a function named firstItem that returns the first array item or null when empty.",
       "prefix": "",
       "expected_behavior": "Defines firstItem(items) and returns the first element or null.",
       "validation_type": "syntax_and_structure",
@@ -135,7 +135,7 @@
     {
       "id": "holdout_php_celsius_014",
       "language": "PHP",
-      "request": "Write a function named celsiusToFahrenheit that converts a temperature from Celsius to Fahrenheit.",
+      "request": "Write a function named celsiusToFahrenheit that converts Celsius to Fahrenheit.",
       "prefix": "",
       "expected_behavior": "Defines celsiusToFahrenheit($celsius) and returns the converted value.",
       "validation_type": "syntax_and_structure",
@@ -155,7 +155,7 @@
     {
       "id": "holdout_php_first_016",
       "language": "PHP",
-      "request": "Write a function named firstItem that returns the first item of an array or null when the array is empty.",
+      "request": "Write a function named firstItem that returns the first array item or null when empty.",
       "prefix": "",
       "expected_behavior": "Defines firstItem($items) and returns the first element or null.",
       "validation_type": "syntax_and_structure",
