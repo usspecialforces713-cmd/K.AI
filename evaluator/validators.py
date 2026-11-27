@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import os
 import re
 import shutil
 import sqlite3
@@ -178,6 +179,25 @@ def _sql_execute(source: str) -> tuple[bool, list[str], str | None]:
         return False, [], str(error)
 
 
+def _runtime_command(name: str) -> str | None:
+    """Find a language runtime, including a local XAMPP PHP install on Windows."""
+    override = os.environ.get(f"{name.upper()}_BINARY")
+    if override and Path(override).is_file():
+        return override
+    found = shutil.which(name)
+    if found:
+        return found
+    if name == "php":
+        candidates = [Path(r"C:\xampp\php\php.exe")]
+        program_files = os.environ.get("ProgramFiles")
+        if program_files:
+            candidates.append(Path(program_files) / "php" / "php.exe")
+        for candidate in candidates:
+            if candidate.is_file():
+                return str(candidate)
+    return None
+
+
 def _syntax(language: str, source: str) -> tuple[bool | None, str | None]:
     try:
         if language == "Python":
@@ -195,7 +215,7 @@ def _syntax(language: str, source: str) -> tuple[bool | None, str | None]:
             valid, _, message = _sql_execute(source)
             return valid, message
         executable = "node" if language == "JavaScript" else "php"
-        command = shutil.which(executable)
+        command = _runtime_command(executable)
         if command is None:
             return None, f"{executable} runtime unavailable; syntax was not checked"
         suffix = ".js" if language == "JavaScript" else ".php"
@@ -337,7 +357,12 @@ def _detect_languages(source: str) -> list[str]:
     matches: list[str] = []
     if re.search(r"\bdef\s+[A-Za-z_][\w_]*\s*\(|\bimport\s+[A-Za-z_][\w.]*\b|^\s*from\s+[A-Za-z_][\w.]*\s+import\s+", source, flags=re.MULTILINE):
         matches.append("Python")
-    if re.search(r"\b(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=|=>|\bfunction\s+[A-Za-z_$][\w$]*\s*\(", source):
+    js_declaration = re.search(
+        r"\b(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=|=>", source
+    )
+    js_function = re.search(r"\bfunction\s+[A-Za-z_$][\w$]*\s*\(", source)
+    looks_like_php = re.search(r"<\?php|\$[A-Za-z_]\w*", source)
+    if js_declaration or (js_function and not looks_like_php):
         matches.append("JavaScript")
     if re.search(r"<\?php|\$[A-Za-z_][\w]*|\becho\s+['\"]|->", source):
         matches.append("PHP")

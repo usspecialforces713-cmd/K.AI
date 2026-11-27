@@ -1,5 +1,6 @@
 import unittest
 
+from evaluator.cli import build_parser, main
 from pretrained_engine import build_messages, clean_completion
 
 
@@ -15,6 +16,14 @@ class CleanCompletionTests(unittest.TestCase):
     def test_keeps_inner_fences(self):
         text = "```markdown\n```python\nprint(1)\n```\n```"
         self.assertIn("```python", clean_completion(text))
+
+    def test_drops_prose_after_fence(self):
+        text = "```php\n<?php echo 1; ?>\n```\nThis echoes one."
+        self.assertEqual(clean_completion(text), "<?php echo 1; ?>")
+
+    def test_handles_unterminated_fence(self):
+        text = "```php\n<?php echo 1;"
+        self.assertEqual(clean_completion(text), "<?php echo 1;")
 
     def test_removes_chat_tokens(self):
         text = "print(1)<|im_end|>"
@@ -45,6 +54,19 @@ class BuildMessagesTests(unittest.TestCase):
             "Python", "Finish this.", code_prefix="def add(a, b):"
         )
         self.assertIn("def add(a, b):", messages[1]["content"])
+
+
+class CliTests(unittest.TestCase):
+    def test_run_accepts_pretrained_engine(self):
+        args = build_parser().parse_args(
+            ["run", "--checkpoint", "qwen-coder", "--engine", "pretrained"]
+        )
+        self.assertEqual(args.engine, "pretrained")
+        self.assertEqual(args.checkpoint, "qwen-coder")
+
+    def test_all_is_rejected_for_pretrained_engine(self):
+        with self.assertRaisesRegex(ValueError, "only applies to scratch"):
+            main(["run", "--all", "--engine", "pretrained"])
 
 
 if __name__ == "__main__":

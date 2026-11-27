@@ -14,23 +14,36 @@ from typing import Any
 DEFAULT_MODEL_ID = "Qwen/Qwen2.5-Coder-0.5B-Instruct"
 DEFAULT_SYSTEM_PROMPT = (
     "You are a precise coding assistant. Return only the requested code. "
-    "Do not add explanations and do not wrap the answer in Markdown fences. "
-    "Use the requested programming language and the exact identifiers given."
+    "Do not add comments or explanations and do not wrap the answer in "
+    "Markdown fences. Use the requested programming language and the exact "
+    "identifiers given."
 )
 
-_FENCE_RE = re.compile(
-    r"^\s*```[A-Za-z0-9_+.-]*[ \t]*\r?\n(?P<body>.*?)\r?\n?```\s*$",
-    re.DOTALL,
-)
+_FENCE_OPEN_RE = re.compile(r"```[A-Za-z0-9_+.-]*[ \t]*\r?\n")
 _SPECIAL_TOKEN_RE = re.compile(r"<\|[^|>]+\|>")
+
+LANGUAGE_PREAMBLE = {
+    "PHP": "Start the code with `<?php` on its own line and end it with `?>`.",
+    "HTML": "Return a complete HTML fragment.",
+    "CSS": "Return only CSS rules.",
+    "SQL": "Return only SQL statements.",
+}
 
 
 def clean_completion(text: str) -> str:
-    """Remove chat tokens and a single wrapping Markdown fence."""
+    """Remove chat tokens and extract the first fenced code block.
+
+    Models sometimes wrap code in a fence and append an explanation. Keeping
+    only the block avoids syntax errors and false language detection.
+    """
     text = _SPECIAL_TOKEN_RE.sub("", text).strip()
-    match = _FENCE_RE.match(text)
-    if match:
-        text = match.group("body").strip()
+    opener = _FENCE_OPEN_RE.search(text)
+    if opener:
+        body = text[opener.end() :]
+        close = body.rfind("```")
+        if close != -1:
+            body = body[:close]
+        text = body.strip()
     return text
 
 
@@ -42,6 +55,9 @@ def build_messages(
     required_names: list[str] | None = None,
 ) -> list[dict[str, str]]:
     lines = [f"Language: {language}", f"Task: {task.strip()}"]
+    preamble = LANGUAGE_PREAMBLE.get(language)
+    if preamble:
+        lines.append(preamble)
     if required_names:
         names = ", ".join(f"`{name}`" for name in required_names)
         lines.append(f"Use exactly this identifier: {names}.")

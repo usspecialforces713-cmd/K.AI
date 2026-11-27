@@ -11,7 +11,7 @@ from evaluator.checkpoints import list_checkpoints
 from evaluator.reports import compare_summaries
 from evaluator.scoring import DEFAULT_WEIGHTS, score_case, summarize
 from evaluator.storage import latest_result_dirs, save_result_bundle
-from evaluator.validators import validate_output
+from evaluator.validators import _detect_languages, _runtime_command, validate_output
 from web_app import evaluator_result_payload, evaluator_state_payload
 
 
@@ -220,6 +220,42 @@ class EvaluatorTests(unittest.TestCase):
             next(item for item in changes if item["language"] == "Python")["status"],
             "unchanged",
         )
+
+
+class LanguageDetectionTests(unittest.TestCase):
+    def test_php_function_is_not_detected_as_javascript(self) -> None:
+        source = "<?php\nfunction add($a, $b) { return $a + $b; }\n?>"
+        detected = _detect_languages(source)
+        self.assertIn("PHP", detected)
+        self.assertNotIn("JavaScript", detected)
+
+    def test_javascript_function_is_still_detected(self) -> None:
+        source = "function add(a, b) { return a + b; }"
+        self.assertIn("JavaScript", _detect_languages(source))
+
+    def test_php_runtime_override_is_used(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            executable = Path(directory) / "php.exe"
+            executable.write_bytes(b"")
+            with patch.dict("os.environ", {"PHP_BINARY": str(executable)}):
+                self.assertEqual(_runtime_command("php"), str(executable))
+
+    @unittest.skipUnless(_runtime_command("php"), "php runtime is unavailable")
+    def test_php_syntax_accepts_php_tag(self) -> None:
+        case = {
+            "id": "php_add",
+            "language": "PHP",
+            "request": "Create a function that adds two numbers.",
+            "expected_behavior": "Define add.",
+            "validation_type": "syntax_and_structure",
+            "difficulty": "easy",
+            "checks": {"required_functions": ["add"]},
+        }
+        result = validate_output(
+            case, "<?php\nfunction add($a, $b) { return $a + $b; }\n?>"
+        )
+        self.assertTrue(result["syntax_valid"])
+        self.assertNotIn("MIXED_LANGUAGE", result["errors"])
 
 
 if __name__ == "__main__":
