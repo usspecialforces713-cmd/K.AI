@@ -192,7 +192,7 @@
 
       <section>
         <h2><span class="step">4</span>Tester un modèle</h2>
-        <p class="muted">Décris la tâche et le langage pour guider la génération. Ce prototype reste expérimental : vérifie toujours le code produit.</p>
+        <p class="muted">Décris la tâche et le langage pour guider la génération. Choisis <strong>qwen-coder</strong> pour le modèle préentraîné (recommandé, réponses correctes) ou un checkpoint <strong>kai-*</strong> pour le modèle entraîné depuis zéro (baseline éducatif). Vérifie toujours le code produit.</p>
         <form id="generate-form">
           <label for="checkpoint">Checkpoint</label>
           <select id="checkpoint" required></select>
@@ -339,14 +339,15 @@
       evaluateSelect.append(evaluatePlaceholder);
       
       for (const name of checkpoints) {
+        const label = name === "qwen-coder" ? "qwen-coder (préentraîné)" : name;
         const option = document.createElement("option");
         option.value = name;
-        option.textContent = name;
+        option.textContent = label;
         select.append(option);
         
         const evaluateOption = document.createElement("option");
         evaluateOption.value = name;
-        evaluateOption.textContent = name;
+        evaluateOption.textContent = label;
         evaluateSelect.append(evaluateOption);
       }
       if (checkpoints.includes(previous)) select.value = previous;

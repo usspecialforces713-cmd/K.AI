@@ -18,7 +18,9 @@ class PrepareDataTests(unittest.TestCase):
             named.mkdir()
             (named / "best.pt").write_bytes(b"named")
 
-            with patch.object(web_app, "CHECKPOINT_ROOT", root):
+            with patch.object(web_app, "CHECKPOINT_ROOT", root), patch.object(
+                web_app, "pretrained_available", return_value=False
+            ):
                 self.assertEqual(
                     web_app.list_checkpoints(), ["default", "experiment-1"]
                 )
@@ -27,6 +29,14 @@ class PrepareDataTests(unittest.TestCase):
                     web_app.checkpoint_path("experiment-1"),
                     named / "best.pt",
                 )
+
+    def test_dashboard_lists_pretrained_engine_when_available(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            with patch.object(web_app, "CHECKPOINT_ROOT", root), patch.object(
+                web_app, "pretrained_available", return_value=True
+            ):
+                self.assertEqual(web_app.list_checkpoints(), ["qwen-coder"])
 
     def test_dashboard_reports_saved_datasets_and_actual_file_sizes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

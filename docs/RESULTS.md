@@ -51,6 +51,15 @@ f greet(name) {
 Both outputs are byte soup. The instruction-tuned model repeats fragments of its
 training envelope and still switches to JavaScript and PHP.
 
+## Benchmark caveat
+
+Twenty-one of the sixty main tasks require an exact identifier (for example
+`length_of_list`, `filterEvenNumbers`, or `toUpperCaseText`) that the request
+never mentions. A correct solution using another name still fails. The
+pretrained evaluator therefore passes each case's required names as part of the
+specification; the from-scratch evaluator does not. Pretrained and from-scratch
+scores are not directly comparable.
+
 ## Why more training will not fix this
 
 - The model has about **0.85M parameters**, a **128-byte context**, and a

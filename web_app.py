@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import subprocess
@@ -16,6 +17,7 @@ from combine_data import combine_datasets
 from create_instruction_dataset import build_dataset
 from evaluator.reports import compare_summaries, load_latest_summaries
 from evaluator.storage import latest_result_dirs, read_json
+from pretrained_engine import DEFAULT_MODEL_ID
 
 ROOT = Path(__file__).resolve().parent
 DATA_ROOT = ROOT / "data"
@@ -24,6 +26,7 @@ MAX_REQUEST_BYTES = 1_000_000
 MAX_LOG_CHARACTERS = 30_000
 RUN_NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$")
 DATASET_NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$")
+PRETRAINED_CHECKPOINT = "qwen-coder"
 GENERATION_LANGUAGES = {
     "Python": "#",
     "JavaScript": "//",
@@ -81,18 +84,27 @@ def load_dataset_state() -> list[dict[str, Any]]:
     return results
 
 
+def pretrained_available() -> bool:
+    return (
+        importlib.util.find_spec("transformers") is not None
+        and importlib.util.find_spec("torch") is not None
+    )
+
+
 def list_checkpoints() -> list[str]:
-    if not CHECKPOINT_ROOT.is_dir():
-        return []
-    checkpoints = [
-        folder.name
-        for folder in CHECKPOINT_ROOT.iterdir()
-        if folder.is_dir()
-        and RUN_NAME_PATTERN.fullmatch(folder.name)
-        and (folder / "best.pt").is_file()
-    ]
-    if (CHECKPOINT_ROOT / "best.pt").is_file():
-        checkpoints.append("default")
+    checkpoints = []
+    if CHECKPOINT_ROOT.is_dir():
+        checkpoints = [
+            folder.name
+            for folder in CHECKPOINT_ROOT.iterdir()
+            if folder.is_dir()
+            and RUN_NAME_PATTERN.fullmatch(folder.name)
+            and (folder / "best.pt").is_file()
+        ]
+        if (CHECKPOINT_ROOT / "best.pt").is_file():
+            checkpoints.append("default")
+    if pretrained_available():
+        checkpoints.append(PRETRAINED_CHECKPOINT)
     return sorted(checkpoints)
 
 
@@ -483,16 +495,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
         max_new_tokens = payload.get("max_new_tokens", 200)
         if not isinstance(run_name, str) or not RUN_NAME_PATTERN.fullmatch(run_name):
             raise ValueError("Choose a valid checkpoint")
-        checkpoint = checkpoint_path(run_name)
-        if not checkpoint.is_file():
-            raise FileNotFoundError(f"Checkpoint not found: {run_name}")
         if not isinstance(language, str):
             raise ValueError("Choose a supported programming language")
         if not isinstance(task, str):
             raise ValueError("Describe the coding task")
         if not isinstance(code_prefix, str):
             raise ValueError("Code prefix must be text")
-        prompt = build_generation_prompt(language, task, code_prefix)
         if (
             not isinstance(max_new_tokens, int)
             or isinstance(max_new_tokens, bool)
@@ -500,30 +508,63 @@ class DashboardHandler(BaseHTTPRequestHandler):
         ):
             raise ValueError("Maximum generated tokens must be from 1 to 512")
 
+        if run_name == PRETRAINED_CHECKPOINT:
+            if not pretrained_available():
+                raise RuntimeError(
+                    "The pretrained engine is not installed. Run "
+                    "python -m pip install -r requirements-finetune.txt"
+                )
+            build_generation_prompt(language, task, code_prefix)
+            command = [
+                sys.executable,
+                "-u",
+                str(ROOT / "generate_pretrained.py"),
+                "--model-id",
+                DEFAULT_MODEL_ID,
+                "--language",
+                language,
+                "--task",
+                task,
+                "--prompt",
+                code_prefix,
+                "--max-new-tokens",
+                str(max_new_tokens),
+            ]
+            timeout = 600
+        else:
+            checkpoint = checkpoint_path(run_name)
+            if not checkpoint.is_file():
+                raise FileNotFoundError(f"Checkpoint not found: {run_name}")
+            prompt = build_generation_prompt(language, task, code_prefix)
+            command = [
+                sys.executable,
+                "-u",
+                str(ROOT / "generate.py"),
+                "--checkpoint",
+                str(checkpoint),
+                "--prompt",
+                prompt,
+                "--max-new-tokens",
+                str(max_new_tokens),
+            ]
+            timeout = 180
+
         try:
             result = subprocess.run(
-                [
-                    sys.executable,
-                    "-u",
-                    str(ROOT / "generate.py"),
-                    "--checkpoint",
-                    str(checkpoint),
-                    "--prompt",
-                    prompt,
-                    "--max-new-tokens",
-                    str(max_new_tokens),
-                ],
+                command,
                 cwd=ROOT,
                 stdin=subprocess.DEVNULL,
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
-                timeout=180,
+                timeout=timeout,
                 check=False,
             )
         except subprocess.TimeoutExpired as error:
-            raise RuntimeError("Generation exceeded the 180-second time limit") from error
+            raise RuntimeError(
+                f"Generation exceeded the {timeout}-second time limit"
+            ) from error
         if result.returncode != 0:
             details = result.stderr.strip() or result.stdout.strip()
             raise RuntimeError(f"Generation failed: {details}")
@@ -533,9 +574,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
         run_name = payload.get("checkpoint")
         if not isinstance(run_name, str) or not RUN_NAME_PATTERN.fullmatch(run_name):
             raise ValueError("Choose a valid checkpoint")
-        checkpoint = checkpoint_path(run_name)
-        if not checkpoint.is_file():
-            raise FileNotFoundError(f"Checkpoint not found: {run_name}")
 
         command = [
             sys.executable,
@@ -546,6 +584,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
             "--checkpoint",
             run_name,
         ]
+        if run_name == PRETRAINED_CHECKPOINT:
+            if not pretrained_available():
+                raise RuntimeError(
+                    "The pretrained engine is not installed. Run "
+                    "python -m pip install -r requirements-finetune.txt"
+                )
+            command.extend(["--engine", "pretrained", "--model-id", DEFAULT_MODEL_ID])
+        else:
+            checkpoint = checkpoint_path(run_name)
+            if not checkpoint.is_file():
+                raise FileNotFoundError(f"Checkpoint not found: {run_name}")
         run_task(command, kind="evaluate", label=f"Evaluating {run_name}")
         self._send_json({"ok": True, "message": f"Evaluation for {run_name} started"})
 

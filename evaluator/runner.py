@@ -40,9 +40,13 @@ def evaluate_checkpoint(
     use_ai_judge: bool = False,
     sandbox_behavior: bool = False,
     results_root: Path | None = None,
+    engine: str = "scratch",
+    model_id: str | None = None,
+    adapter: Path | None = None,
 ) -> tuple[Path, dict[str, Any]]:
     config = config or load_config()
-    checkpoint_file = resolve_checkpoint(checkpoint_name)
+    if engine not in {"scratch", "pretrained"}:
+        raise ValueError("engine must be 'scratch' or 'pretrained'")
     cases = load_benchmarks(benchmark_path, language=language)
     if not cases:
         raise ValueError(f"no benchmark tests for language {language!r}")
@@ -60,22 +64,66 @@ def evaluate_checkpoint(
                 "Start Docker Desktop or omit --sandbox-behavior."
             )
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model, checkpoint = load_model(checkpoint_file, device)
     generation_config = config["generation"]
+    checkpoint_file: Path | None = None
+    pretrained = None
+    if engine == "pretrained":
+        from pretrained_engine import (
+            DEFAULT_MODEL_ID,
+            GenerationSettings,
+            PretrainedEngine,
+            render_prompt,
+        )
+
+        resolved_model_id = model_id or DEFAULT_MODEL_ID
+        pretrained = PretrainedEngine(resolved_model_id, adapter=adapter)
+        checkpoint = {"step": 0, "val_loss": 0.0}
+        checkpoint_sha256 = hashlib.sha256(
+            f"{resolved_model_id}:{adapter or ''}".encode("utf-8")
+        ).hexdigest()
+    else:
+        checkpoint_file = resolve_checkpoint(checkpoint_name)
+        model, checkpoint = load_model(checkpoint_file, device)
+        checkpoint_sha256 = hashlib.sha256(checkpoint_file.read_bytes()).hexdigest()
+
     details: list[dict[str, Any]] = []
     outputs: list[dict[str, Any]] = []
 
     for case in cases:
         started = time.perf_counter()
-        output, prompt = generate(
-            model,
-            case,
-            device=device,
-            max_new_tokens=int(generation_config["max_new_tokens"]),
-            temperature=float(generation_config["temperature"]),
-            top_k=int(generation_config["top_k"]),
-            base_seed=int(generation_config["seed"]),
-        )
+        if pretrained is not None:
+            checks = case.get("checks", {})
+            required_names = list(checks.get("required_functions", [])) + list(
+                checks.get("required_classes", [])
+            )
+            output = pretrained.generate(
+                case["language"],
+                case["request"],
+                code_prefix=case.get("prefix", ""),
+                required_names=required_names or None,
+                settings=GenerationSettings(
+                    max_new_tokens=int(generation_config["max_new_tokens"]),
+                    temperature=0.2,
+                    top_p=0.95,
+                    seed=int(generation_config["seed"]),
+                ),
+            )
+            prompt = render_prompt(
+                case["language"],
+                case["request"],
+                code_prefix=case.get("prefix", ""),
+                required_names=required_names or None,
+            )
+        else:
+            output, prompt = generate(
+                model,
+                case,
+                device=device,
+                max_new_tokens=int(generation_config["max_new_tokens"]),
+                temperature=float(generation_config["temperature"]),
+                top_k=int(generation_config["top_k"]),
+                base_seed=int(generation_config["seed"]),
+            )
         validation = validate_output(case, output)
         behavior_result: dict[str, Any] | None = None
         checks = case.get("checks", {})
@@ -164,9 +212,10 @@ def evaluate_checkpoint(
             "benchmark_tests": [case["id"] for case in cases],
             "language_filter": language,
             "device": str(device),
+            "engine": engine,
             "ai_judge_enabled": use_ai_judge,
             "sandbox_behavior_enabled": sandbox_behavior,
-            "checkpoint_sha256": hashlib.sha256(checkpoint_file.read_bytes()).hexdigest(),
+            "checkpoint_sha256": checkpoint_sha256,
             "started_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
     )

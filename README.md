@@ -44,6 +44,33 @@ unseen holdout, and a further instruction-tuned checkpoint scored 15.07 and
 loss to 0.5956 while making the output worse, because the model memorized 56
 examples. More steps on this architecture will not produce a usable assistant.
 
+## Quick start: the pretrained engine (recommended)
+
+The dashboard and the evaluator can call a pretrained coding model directly.
+Install the optional dependencies and start the dashboard:
+
+```powershell
+python -m pip install -r requirements-finetune.txt
+python web_app.py
+```
+
+Then choose **qwen-coder (préentraîné)** in the checkpoint list. The first run
+downloads `Qwen/Qwen2.5-Coder-0.5B-Instruct` (about 1 GB) and caches it locally.
+On CPU an answer takes a few seconds to a minute.
+
+Evaluate the same engine from the command line:
+
+```powershell
+python -m evaluator run --checkpoint qwen-coder --engine pretrained
+python -m evaluator run --checkpoint qwen-coder --engine pretrained `
+  --benchmark benchmarks\holdout_v1.json
+```
+
+The evaluator gives the pretrained engine the exact function names required by
+each benchmark case. Twenty-one of the sixty main tasks require a name that the
+original prompt never states, so pretrained and from-scratch scores are not
+directly comparable: the pretrained run receives the full API specification.
+
 ## Recommended workflow
 
 Use this order for each improvement cycle:
@@ -219,10 +246,10 @@ server. Data and checkpoints persist on disk after closing the browser or
 stopping the server.
 
 The catalog is a JSON index, not a database containing learned model weights.
-The source texts and combined corpora are the saved training data. The local
-dashboard still starts the original from-scratch model; pretrained LoRA runs
-use `finetune.py` separately. Training and generated code are untrusted, and
-generated code is displayed as text rather than executed.
+The source texts and combined corpora are the saved training data. The dashboard
+can generate with a from-scratch checkpoint or with the pretrained `qwen-coder`
+engine. Training and generated code are untrusted, and generated code is
+displayed as text rather than executed.
 
 ## Fine-tune a pretrained coding model in Google Colab
 

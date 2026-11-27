@@ -47,6 +47,9 @@ def _run(
     language: str | None,
     use_ai_judge: bool,
     sandbox_behavior: bool,
+    engine: str = "scratch",
+    model_id: str | None = None,
+    adapter: Path | None = None,
 ) -> tuple[Path, dict[str, Any]]:
     result = evaluate_checkpoint(
         checkpoint,
@@ -54,6 +57,9 @@ def _run(
         language=language,
         use_ai_judge=use_ai_judge,
         sandbox_behavior=sandbox_behavior,
+        engine=engine,
+        model_id=model_id,
+        adapter=adapter,
     )
     print(f"Saved immutable evaluation results to {result[0]}")
     return result
@@ -95,6 +101,11 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--language", type=_language)
     run_parser.add_argument("--ai-judge", action="store_true")
     run_parser.add_argument("--sandbox-behavior", action="store_true")
+    run_parser.add_argument(
+        "--engine", choices=("scratch", "pretrained"), default="scratch"
+    )
+    run_parser.add_argument("--model-id")
+    run_parser.add_argument("--adapter", type=Path)
 
     compare_parser = commands.add_parser(
         "compare", help="compare latest same-benchmark results or evaluate missing ones"
@@ -115,6 +126,11 @@ def build_parser() -> argparse.ArgumentParser:
     test_parser.add_argument("--benchmark", type=Path, default=DEFAULT_BENCHMARK)
     test_parser.add_argument("--ai-judge", action="store_true")
     test_parser.add_argument("--sandbox-behavior", action="store_true")
+    test_parser.add_argument(
+        "--engine", choices=("scratch", "pretrained"), default="scratch"
+    )
+    test_parser.add_argument("--model-id")
+    test_parser.add_argument("--adapter", type=Path)
     return parser
 
 
@@ -130,6 +146,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "run":
+        if args.engine == "pretrained" and args.all:
+            raise ValueError("--all only applies to scratch checkpoints")
         names = list(list_checkpoints()) if args.all else [args.checkpoint]
         if not names:
             raise ValueError("No checkpoints found.")
@@ -140,12 +158,17 @@ def main(argv: list[str] | None = None) -> int:
                 language=args.language,
                 use_ai_judge=args.ai_judge,
                 sandbox_behavior=args.sandbox_behavior,
+                engine=args.engine,
+                model_id=args.model_id,
+                adapter=args.adapter,
             )
             print(render_summary(summary))
             print(f"Details: {run_dir}")
         return 0
 
     if args.command == "test":
+        if args.engine == "pretrained" and (args.all or args.checkpoint is None):
+            raise ValueError("--engine pretrained needs --checkpoint <name>")
         names = (
             list(list_checkpoints())
             if args.all or args.checkpoint is None
@@ -160,6 +183,9 @@ def main(argv: list[str] | None = None) -> int:
                 language=args.language,
                 use_ai_judge=args.ai_judge,
                 sandbox_behavior=args.sandbox_behavior,
+                engine=args.engine,
+                model_id=args.model_id,
+                adapter=args.adapter,
             )
             print(render_summary(summary))
             print(f"Details: {run_dir}")
