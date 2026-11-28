@@ -105,6 +105,19 @@ set it to **Private**, and attach it to the notebook with **Add Input**. The
 notebook finds `train.txt` and `val.txt` anywhere under `/kaggle/input`, and
 extracts the zip automatically if you upload it as a single archive.
 
+### If Kaggle has no internet
+
+`Temporary failure in name resolution` means the notebook cannot reach the
+network. Fix it in one of two ways:
+
+1. Open **Settings** (right sidebar) and enable **Internet**. If the toggle is
+   disabled, verify your phone number in your Kaggle account settings.
+2. Attach the model without internet: choose **Add Input -> Models**, search for
+   `qwen-lm/qwen2.5-coder`, attach the **0.5b-instruct** variation, and rerun the
+   model-loading cell. Kaggle mounts it at
+   `/kaggle/input/qwen2.5-coder/transformers/0.5b-instruct/1`, and the notebook
+   loads that path directly.
+
 ## Recommended workflow
 
 Use this order for each improvement cycle:
