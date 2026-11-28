@@ -71,6 +71,10 @@ each benchmark case. Twenty-one of the sixty main tasks require a name that the
 original prompt never states, so pretrained and from-scratch scores are not
 directly comparable: the pretrained run receives the full API specification.
 
+PHP and JavaScript syntax checks use `php` and `node` from `PATH`. On Windows
+the evaluator also looks for `C:\xampp\php\php.exe`, so a standard XAMPP install
+is detected automatically. Set `PHP_BINARY` or `NODE_BINARY` to override it.
+
 ## Recommended workflow
 
 Use this order for each improvement cycle:
