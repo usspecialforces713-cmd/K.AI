@@ -44,6 +44,12 @@ unseen holdout, and a further instruction-tuned checkpoint scored 15.07 and
 loss to 0.5956 while making the output worse, because the model memorized 56
 examples. More steps on this architecture will not produce a usable assistant.
 
+The pretrained `Qwen/Qwen2.5-Coder-0.5B-Instruct` engine, which is the
+recommended answer engine, scored **83.43/100 (36/60)** on the main benchmark
+and **85.19/100 (12/18)** on the holdout. After fixing PHP language detection
+and the PHP runtime lookup, the PHP subset rose from 51.12% to **86.67%**
+(7/10).
+
 ## Quick start: the pretrained engine (recommended)
 
 The dashboard and the evaluator can call a pretrained coding model directly.
@@ -74,6 +80,30 @@ directly comparable: the pretrained run receives the full API specification.
 PHP and JavaScript syntax checks use `php` and `node` from `PATH`. On Windows
 the evaluator also looks for `C:\xampp\php\php.exe`, so a standard XAMPP install
 is detected automatically. Set `PHP_BINARY` or `NODE_BINARY` to override it.
+
+## Run on Kaggle
+
+Kaggle cannot mount Google Drive, so both notebooks detect the environment
+themselves:
+
+- `ia.ipynb` trains the from-scratch baseline. Attach `kai-balanced-v1` with
+  **Add Input**; the notebook reads `/kaggle/input` and writes checkpoints to
+  `/kaggle/working/checkpoints`.
+- `kaggle_qwen_coder.ipynb` runs the pretrained answer engine and an optional
+  LoRA fine-tune. Enable **Settings -> Internet** so the model can download
+  from Hugging Face.
+
+Create the Kaggle dataset from the balanced corpus:
+
+```powershell
+Compress-Archive -Path data\kai-balanced-v1\* `
+  -DestinationPath kai-balanced-v1.zip -Force
+```
+
+Then in Kaggle choose **Datasets -> New Dataset**, upload `kai-balanced-v1.zip`,
+set it to **Private**, and attach it to the notebook with **Add Input**. The
+notebook finds `train.txt` and `val.txt` anywhere under `/kaggle/input`, and
+extracts the zip automatically if you upload it as a single archive.
 
 ## Recommended workflow
 
@@ -255,15 +285,25 @@ can generate with a from-scratch checkpoint or with the pretrained `qwen-coder`
 engine. Training and generated code are untrusted, and generated code is
 displayed as text rather than executed.
 
-## Fine-tune a pretrained coding model in Google Colab
+## Fine-tune a pretrained coding model in Colab or Kaggle
 
 The from-scratch byte-level model is kept as an educational baseline. For a
 more capable starting point, the optional `finetune.py` path adapts
 `Qwen/Qwen2.5-Coder-0.5B` with LoRA, so the original model weights are not
 modified and only a small adapter is saved. This downloads the public base
-model when run and requires a Colab GPU for a practical experiment. If quality
+model when run and requires a GPU for a practical experiment. If quality
 matters more than speed, pass `--model-id Qwen/Qwen2.5-Coder-1.5B`; the LoRA
 code is model-agnostic as long as the tokenizer and adapter settings fit.
+
+`kaggle_qwen_coder.ipynb` automates this workflow on Kaggle: it loads the
+pretrained instruct model, generates answers, and includes an optional LoRA
+section that clones this repository and runs `finetune.py` with
+`/kaggle/input` and `/kaggle/working` paths. For a private repository, add a
+Kaggle Secret named `GITHUB_TOKEN` so the clone can authenticate.
+
+Fine-tuning a 0.5B instruct model on the small project corpus will usually make
+its answers **worse**, not better. Use the pretrained engine unless you are
+studying the LoRA workflow.
 
 First prepare Python-focused project datasets as above, reserving at least one
 entire project for testing. For example, combine two training projects and one
@@ -275,8 +315,11 @@ python combine_data.py --datasets project-a,project-b `
   --output-dir data\combined-python-v1
 ```
 
-In Colab, select a GPU runtime, mount Drive, and upload `finetune.py` from this
-project (or copy it into Drive):
+On Colab, select a GPU runtime, mount Drive, and upload `finetune.py` from this
+project (or copy it into Drive). On Kaggle, use `kaggle_qwen_coder.ipynb`
+instead; it clones the repository and runs the same script.
+
+The Colab setup is:
 
 ```python
 from google.colab import drive, files
@@ -332,23 +375,30 @@ when generating. This is code-completion fine-tuning on raw source, not
 instruction/chat training. Review licenses for the base model and every
 training project, and treat all generated code as untrusted.
 
-## Train the from-scratch baseline in Google Colab
+## Train the from-scratch baseline in Colab or Kaggle
 
 The `ia.ipynb` notebook contains a self-contained workflow for the original
-from-scratch model.
-Upload or copy `data\combined\train.txt` and `data\combined\val.txt` to
-`MyDrive/K.AI/data/combined/` in Google Drive, open the notebook on the Colab
-runtime, and run its cells from top to bottom. Choose a GPU runtime if one is
-available. Each run reserves a new folder such as
-`MyDrive/K.AI/checkpoints/Model-1/` or `Model-2/` and saves its best checkpoint
-as `best.pt` inside it. Existing run folders are not overwritten. The notebook
-prints the selected checkpoint path before training starts. Change `DATA_DIR`
-or `CHECKPOINT_ROOT` in the notebook if you want different Drive folders.
+from-scratch model. It detects Kaggle, Colab, and a local checkout:
 
-Each Colab training run starts from random weights; the notebook preserves the
-dataset and best checkpoint, but it does not resume model or optimizer state.
-The small model and current dataset sizes are learning experiments, not a
-competitive coding assistant.
+- **Kaggle:** attach the `kai-balanced-v1` dataset with **Add Input**, then run
+  the cells. Data is read from `/kaggle/input` and checkpoints are written to
+  `/kaggle/working/checkpoints/Model-1/best.pt`.
+- **Colab:** copy `data\kai-balanced-v1\` to
+  `MyDrive/K.AI/data/kai-balanced-v1/`, then run the cells. The first cell
+  mounts Drive and checkpoints are written to `MyDrive/K.AI/checkpoints/`.
+- **Local:** run from the project root; the notebook reads `data\` and writes
+  `checkpoints\`.
+
+The default run is 2,000 steps with an evaluation every 100 steps. Lower
+`STEPS` for a quick test. Each run reserves a new folder such as `Model-1` or
+`Model-2` and saves its best checkpoint as `best.pt` inside it; existing run
+folders are not overwritten. Change `DATA_DIR` or `CHECKPOINT_ROOT` in the
+notebook to use different folders.
+
+Each run starts from random weights; the notebook preserves the dataset and
+best checkpoint, but it does not resume model or optimizer state. The small
+model and current dataset sizes are learning experiments, not a competitive
+coding assistant.
 
 ## Next interface milestone
 
